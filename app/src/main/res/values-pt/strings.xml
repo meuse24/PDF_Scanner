@@ -174,7 +174,7 @@
     <string name="privacy_point_2">Nenhum documento ou conteúdo é carregado automaticamente. Partilhar ou exportar só acontece quando o utilizador o desencadeia explicitamente. A redação segura cria uma nova cópia; o original permanece até ser eliminado.</string>
     <string name="privacy_point_3">A digitalização e o OCR usam os Google Play Services. Todos os reconhecedores OCR, incluindo o latino, são fornecidos como módulos Play Services; o latino é solicitado durante a instalação e os modelos em falta são transferidos com progresso visível antes da primeira utilização. O reconhecimento ocorre no dispositivo e a app não envia conteúdo dos documentos. Os Google Play Services podem transmitir dados técnicos de diagnóstico.</string>
     <string name="privacy_point_4">A app não recolhe dados pessoais e não usa analítica nem backend próprios. Os Google Play Services / ML Kit podem adicionar permissões de rede para modelos, compatibilidade e diagnósticos.</string>
-    <string name="privacy_footer">Atualizado: 4 de julho de 2026</string>
+    <string name="privacy_footer">Atualizado: 1 de dezembro de 2026</string>
 
     <!-- OCR -->
     <string name="cd_extract_text">Extrair texto</string>

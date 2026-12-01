@@ -198,7 +198,7 @@
     <string name="privacy_point_2">Documents are not uploaded automatically. Sharing, printing, and exporting only happen when you explicitly trigger them. Secure redaction creates a new copy; the original remains until you delete it.</string>
     <string name="privacy_point_3">The scan and OCR functions use Google Play Services. All OCR recognizers, including Latin, are delivered as Play Services modules; Latin is requested for preload during installation and missing models are downloaded with visible progress before first use. Recognition runs on-device and this app does not send document content. Google Play Services may transmit technical diagnostic data.</string>
     <string name="privacy_point_4">The app itself collects no personal data and uses no own analytics or backend. Google Play Services / ML Kit may add network permissions for models, compatibility, and diagnostics.</string>
-    <string name="privacy_footer">Last updated: July 4, 2026</string>
+    <string name="privacy_footer">Last updated: December 1, 2026</string>
 
     <!-- OCR -->
     <string name="cd_extract_text">Extract text</string>

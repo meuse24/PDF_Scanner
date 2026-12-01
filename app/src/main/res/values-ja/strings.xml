@@ -172,7 +172,7 @@
     <string name="privacy_point_2">文書や内容が自動的にアップロードされることはありません。共有やエクスポートは、ユーザーが明示的に実行した場合にのみ行われます。安全な黒塗りでは新しいコピーが作成され、元ファイルは削除するまで残ります。</string>
     <string name="privacy_point_3">スキャンと OCR は Google Play Services を使用します。ラテン文字を含むすべての OCR 認識機能は Play Services モジュールとして提供され、インストール時にラテン文字モジュールの事前取得を要求し、不足するモデルは初回使用前に進捗を表示してダウンロードします。認識は端末上で行われ、このアプリが文書内容を送信することはありません。Google Play Services が技術的な診断データを送信する場合があります。</string>
     <string name="privacy_point_4">アプリ自体は個人データを収集せず、独自の分析やバックエンドも使用しません。Google Play Services / ML Kit は、モデル、互換性、診断のためにネットワーク権限を追加する場合があります。</string>
-    <string name="privacy_footer">最終更新：2026年7月4日</string>
+    <string name="privacy_footer">最終更新：2026年12月1日</string>
 
     <!-- OCR -->
     <string name="cd_extract_text">テキストを抽出</string>

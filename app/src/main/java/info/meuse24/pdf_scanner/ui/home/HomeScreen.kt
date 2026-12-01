@@ -120,6 +120,10 @@ fun HomeScreen(
     }
 
     LaunchedEffect(viewModel) {
+        viewModel.copiesToEdit.collect { navigation.onEditCopy(it) }
+    }
+
+    LaunchedEffect(viewModel) {
         viewModel.printRequests.collect(::printRecord)
     }
 
@@ -167,7 +171,7 @@ fun HomeScreen(
     var docxOcrLangMenuExpanded by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }
 
-    fun preparePdfImport(uri: Uri) {
+    fun preparePdfImport(uri: Uri, editCopy: Boolean = false) {
         try {
             context.contentResolver.takePersistableUriPermission(
                 uri,
@@ -183,7 +187,7 @@ fun HomeScreen(
                 R.string.import_filename_default,
                 SimpleDateFormat("yyyyMMdd_HHmmss", displayLocale).format(Date())
             )
-        pendingImport = PendingImport.File(uri, displayName)
+        pendingImport = PendingImport.File(uri, displayName, editCopy)
         filenameInput = suggestedFilenameFromDisplayName(displayName).ifBlank {
             resources.getString(
                 R.string.import_filename_default,
@@ -210,7 +214,7 @@ fun HomeScreen(
             selectedLang = searchablePdfLanguageOrAuto(archiveUiState.settings.defaultOcrLanguage)
             showSaveDialog = true
         },
-        onPdfImported = ::preparePdfImport,
+        onPdfImported = { preparePdfImport(it) },
         onNavigateToImagesToPdf = navigation.onImagesToPdf
     )
 

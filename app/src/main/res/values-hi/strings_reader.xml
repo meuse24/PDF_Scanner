@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_archive">संग्रह में रखें</string>
+    <string name="reader_mode">पठन मोड</string>
+    <string name="reader_edit_copy">एक प्रति संपादित करें</string>
+</resources>

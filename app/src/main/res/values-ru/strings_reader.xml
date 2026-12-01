@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_archive">В архив</string>
+    <string name="reader_mode">Режим чтения</string>
+    <string name="reader_edit_copy">Редактировать копию</string>
+</resources>

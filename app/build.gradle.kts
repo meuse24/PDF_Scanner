@@ -9,6 +9,31 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
+// Mozilla's unmodified legacy distribution is vendored for reproducible offline builds.
+val pdfJsAssets = layout.buildDirectory.dir("generated/readerAssets")
+val preparePdfReader by tasks.registering(Sync::class) {
+    from(zipTree(file("vendor/pdfjs-6.5.438-legacy-dist.zip"))) {
+        into("pdfjs")
+        exclude("**/*.map", "**/*.pdf", "web/debugger.*")
+        filesMatching("web/viewer.html") {
+            filter { line: String -> line.replace("<title>PDF.js viewer</title>",
+                "<title>PDF</title><script src='reader.js'></script><link rel='stylesheet' href='reader.css'>")
+                .replace("connect-src *", "connect-src 'self'") }
+        }
+        // Android prints asynchronously. Retain the rendered pages until the spooler has them.
+        filesMatching("web/viewer.mjs") {
+            filter { line: String -> when (line.trim()) {
+                "print.call(window);" -> "window.addEventListener('readerprintdone', resolve, {once:true});"
+                "setTimeout(resolve, 20);" -> "window.location.href = 'reader-action:print';"
+                else -> line
+            } }
+        }
+        filteringCharset = "UTF-8"
+    }
+    into(pdfJsAssets)
+}
+tasks.named("preBuild").configure { dependsOn(preparePdfReader) }
+
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
@@ -33,8 +58,8 @@ android {
         applicationId = "info.meuse24.pdf_scanner"
         minSdk = 29
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.7"
+        versionCode = 18
+        versionName = "2.8.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -125,6 +150,7 @@ android {
         }
     }
     sourceSets {
+        getByName("main").assets.directories.add(pdfJsAssets.get().asFile.path)
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
     }
 }

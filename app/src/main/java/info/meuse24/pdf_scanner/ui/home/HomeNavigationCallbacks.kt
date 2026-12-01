@@ -26,6 +26,7 @@ data class HomeNavigationCallbacks(
     val onOcrReview: (Long) -> Unit = {},
     val onTranslation: (Long) -> Unit = {},
     val onExportTableCsv: (Long) -> Unit = {},
+    val onEditCopy: (Long) -> Unit = {},
     val onViewer: (Long) -> Unit = {},
     val onImagesToPdf: () -> Unit = {}
 )

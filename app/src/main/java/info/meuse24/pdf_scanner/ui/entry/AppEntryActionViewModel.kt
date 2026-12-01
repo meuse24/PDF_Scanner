@@ -14,7 +14,8 @@ sealed interface AppEntryAction {
     data object ScanNew : AppEntryAction
     data object ImportImages : AppEntryAction
     data object OpenTrash : AppEntryAction
-    data class SharePdf(val uri: Uri) : AppEntryAction
+    data class OpenPdf(val uri: Uri) : AppEntryAction
+    data class SharePdf(val uri: Uri, val editCopy: Boolean = false) : AppEntryAction
     data class ShareImages(val uris: List<Uri>) : AppEntryAction
 }
 
@@ -56,7 +57,7 @@ object AppEntryActionCodec {
     private fun parseView(context: Context?, intent: Intent): AppEntryAction? {
         val uri = intent.data ?: intent.firstClipDataUri() ?: return null
         return when {
-            intent.matchesPdf(context, uri) -> AppEntryAction.SharePdf(uri)
+            intent.matchesPdf(context, uri) -> AppEntryAction.OpenPdf(uri)
             intent.matchesImage(context, uri) -> AppEntryAction.ShareImages(listOf(uri))
             else -> null
         }

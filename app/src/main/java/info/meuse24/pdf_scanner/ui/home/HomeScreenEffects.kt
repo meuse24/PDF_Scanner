@@ -36,7 +36,7 @@ internal fun HandleHomeAppEntryActionEffect(
     onConsume: (AppEntryAction) -> Unit,
     onLaunchScanner: () -> Unit,
     onLaunchImportImages: () -> Unit,
-    onImportSharedPdf: (Uri) -> Unit,
+    onImportSharedPdf: (Uri, Boolean) -> Unit,
     onImportSharedImages: (List<Uri>) -> Unit
 ) {
     LaunchedEffect(pendingAppEntryAction) {
@@ -54,7 +54,7 @@ internal fun HandleHomeAppEntryActionEffect(
 
             is AppEntryAction.SharePdf -> {
                 onConsume(action)
-                onImportSharedPdf(action.uri)
+                onImportSharedPdf(action.uri, action.editCopy)
             }
 
             is AppEntryAction.ShareImages -> {
@@ -62,6 +62,7 @@ internal fun HandleHomeAppEntryActionEffect(
                 onImportSharedImages(action.uris)
             }
 
+            is AppEntryAction.OpenPdf,
             AppEntryAction.OpenTrash,
             null -> Unit
         }

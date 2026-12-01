@@ -9,7 +9,7 @@ import java.util.Locale
 
 internal sealed interface PendingImport {
     data class Scan(val result: GmsDocumentScanningResult) : PendingImport
-    data class File(val uri: Uri, val originalName: String) : PendingImport
+    data class File(val uri: Uri, val originalName: String, val editCopy: Boolean = false) : PendingImport
 }
 
 internal fun suggestedFilenameFromDisplayName(displayName: String): String {

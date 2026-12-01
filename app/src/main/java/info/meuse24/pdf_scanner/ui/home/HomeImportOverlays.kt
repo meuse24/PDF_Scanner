@@ -140,7 +140,7 @@ internal fun HomeImportOverlays(
                     is PendingImport.File -> {
                         if (filenameInput.isNotBlank()) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            viewModel.importFile(import.uri, filenameInput.trim())
+                            viewModel.importFile(import.uri, filenameInput.trim(), import.editCopy)
                             onShowSaveDialogChange(false)
                             onPendingImportChange(null)
                             onMakeSearchableChange(settings.defaultMakeSearchable)

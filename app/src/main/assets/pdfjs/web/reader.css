@@ -1,0 +1,9 @@
+#editorModeButtons, #editorModeSeparator, #downloadButton, #secondaryDownload,
+#secondaryOpenFile, #viewsManagerAddFileButton, #attachmentsViewMenu {
+  display: none !important;
+}
+
+/* Android WebView can resolve percentage and viewport heights to zero. */
+html #outerContainer {
+  height: var(--reader-viewport-height, 100%);
+}

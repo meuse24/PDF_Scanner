@@ -151,6 +151,7 @@ private fun NavGraphBuilder.homeNavGraph(
                 onOcrReview = { scanId -> navController.navigate(Screen.OcrReview.createRoute(scanId)) },
                 onTranslation = { scanId -> navController.navigate(Screen.Translation.createRoute(scanId)) },
                 onExportTableCsv = { scanId -> navController.navigate(Screen.TableExport.createRoute(scanId)) },
+                onEditCopy = { scanId -> navController.navigate(Screen.Viewer.createRoute(scanId, edit = true)) },
                 onViewer = { scanId -> navController.navigate(Screen.Viewer.createRoute(scanId)) },
                 onImagesToPdf = { navController.navigate(Screen.ImagesToPdf.route) }
             )
@@ -266,9 +267,11 @@ private fun NavGraphBuilder.viewerNavGraph(
     }
     composable(
         route = Screen.Viewer.route,
-        arguments = listOf(navArgument("scanId") { type = NavType.LongType })
-    ) {
+        arguments = listOf(navArgument("scanId") { type = NavType.LongType },
+            navArgument("edit") { type = NavType.BoolType; defaultValue = false })
+    ) { entry ->
         PdfViewerScreen(
+            startEditing = entry.arguments?.getBoolean("edit") == true,
             onNavigateBack = { navController.navigateUp() },
             onNavigateToSplit = { scanId -> navController.navigate(Screen.Split.createRoute(scanId)) },
             onNavigateToReorder = { scanId -> navController.navigate(Screen.Reorder.createRoute(scanId)) },

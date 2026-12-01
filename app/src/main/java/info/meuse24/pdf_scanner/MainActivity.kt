@@ -1,6 +1,12 @@
 package info.meuse24.pdf_scanner
 
 import android.content.Intent
+import android.net.Uri
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import info.meuse24.pdf_scanner.ui.entry.AppEntryAction
+import info.meuse24.pdf_scanner.ui.reader.publicReaderFile
+import info.meuse24.pdf_scanner.ui.reader.PdfReaderScreen
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -72,8 +78,28 @@ class MainActivity : FragmentActivity() {
                 themeMode = settings.themeMode,
                 dynamicColor = settings.dynamicColorEnabled
             ) {
+                var reading by rememberSaveable { mutableStateOf<Uri?>(null) }
+                val locked = settings.appLockEnabled && isLocked
+                LaunchedEffect(pendingEntryAction, locked) {
+                    if (!locked && pendingEntryAction is AppEntryAction.OpenPdf) {
+                        reading = pendingEntryAction.uri
+                        appEntryActionViewModel.consume(pendingEntryAction)
+                    } else if (!locked && pendingEntryAction != null) {
+                        reading = null
+                    }
+                }
                 Box {
-                    AppNavigation(
+                    val source = reading
+                    if (source != null) {
+                        if (!locked) PdfReaderScreen(
+                            uri = source,
+                            onClose = ::finish,
+                            onArchive = if (source.authority == "$packageName.fileprovider") null else ({ editCopy ->
+                                appEntryActionViewModel.offer(AppEntryAction.SharePdf(source, editCopy))
+                                reading = null
+                            })
+                        )
+                    } else AppNavigation(
                         m24AnimationEnabled = settings.m24AnimationEnabled,
                         widthSizeClass = windowSizeClass.widthSizeClass,
                         heightSizeClass = windowSizeClass.heightSizeClass,
@@ -119,6 +145,17 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        AppEntryActionCodec.fromIntent(this, intent)?.let(appEntryActionViewModel::offer)
+        val action = AppEntryActionCodec.fromIntent(this, intent) ?: return
+        if (action is AppEntryAction.OpenPdf) {
+            val uri = action.uri
+            val allowed = when (uri.scheme) {
+                "content" -> uri.authority != "$packageName.fileprovider" ||
+                    (intent?.flags ?: 0) and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0
+                "file" -> runCatching { publicReaderFile(uri) != null }.getOrDefault(false)
+                else -> false
+            }
+            if (!allowed) return
+        }
+        appEntryActionViewModel.offer(action)
     }
 }

@@ -7,7 +7,8 @@ Privacy-focused Android app for scanning, viewing, creating, editing, and protec
 - Scan documents to PDF with Google's ML Kit Document Scanner
 - Import existing PDFs into the app archive
 - Start scans from app shortcuts, a Quick Settings tile, or a home-screen widget
-- Accept PDFs and images from other Android apps via Share or Open with
+- Open PDFs from other apps in an offline reader with page thumbnails, an outline, text selection, links, search, session password entry, and reading-position history. Share or print from the reader, or choose Archive to start an import.
+- Open Reading mode from the archive viewer’s overflow menu. Sharing PDFs or images to the scanner opens the existing import flow.
 - View PDFs directly in the app with PdfRenderer, page scrolling, inline pinch-to-zoom, double-tap zoom toggle, cross-page scroll while zoomed, print, share, export, and external-open fallback
 - Search native PDF text or stored OCR text inside the PDF viewer, jump between individual matches with on-page highlighting, and use locally detected IBAN, amount, and date actions
 - Detect tables on a scanned page with on-device OCR, review and correct cells in an editable grid, and export them as CSV or TSV files for spreadsheet apps

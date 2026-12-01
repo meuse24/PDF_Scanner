@@ -149,7 +149,7 @@ fun AppNavigation(
                 }
             }
 
-            null -> Unit
+            is AppEntryAction.OpenPdf, null -> Unit
         }
     }
 
@@ -425,6 +425,7 @@ internal fun shouldNavigatePendingHomeActionToArchive(
         // Navigating again here can recreate Home before the share/import UI is shown.
         currentRoute != null && currentRoute != Screen.Ablage.route
     }
+    is AppEntryAction.OpenPdf,
     AppEntryAction.OpenTrash,
     null -> false
 }

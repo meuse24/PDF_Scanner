@@ -10,8 +10,8 @@ sealed class Screen(val route: String) {
     data object Info    : Screen("info")
     data object Privacy : Screen("privacy")
     data object LocalSync : Screen("local-sync")
-    data object Viewer : Screen("viewer/{scanId}") {
-        fun createRoute(scanId: Long) = "viewer/$scanId"
+    data object Viewer : Screen("viewer/{scanId}?edit={edit}") {
+        fun createRoute(scanId: Long, edit: Boolean = false) = if (edit) "viewer/$scanId?edit=true" else "viewer/$scanId"
     }
     data object OcrReview : Screen("ocr-review/{scanId}") {
         fun createRoute(scanId: Long) = "ocr-review/$scanId"

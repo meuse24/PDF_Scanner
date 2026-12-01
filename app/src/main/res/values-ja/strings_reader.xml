@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_archive">アーカイブ</string>
+    <string name="reader_mode">読書モード</string>
+    <string name="reader_edit_copy">コピーを編集</string>
+</resources>

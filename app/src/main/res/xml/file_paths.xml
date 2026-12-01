@@ -3,4 +3,5 @@
     <files-path name="scans" path="scans/" />
     <cache-path name="vcards" path="vcards/" />
     <cache-path name="csv" path="csv/" />
+    <cache-path name="reader_share" path="reader-share/" />
 </paths>

@@ -71,7 +71,7 @@ class AppEntryActionCodecTest {
 
         val action = AppEntryActionCodec.fromIntent(intent)
 
-        assertEquals(AppEntryAction.SharePdf(uri), action)
+        assertEquals(AppEntryAction.OpenPdf(uri), action)
     }
 
     @Test
@@ -92,7 +92,7 @@ class AppEntryActionCodecTest {
 
         val action = AppEntryActionCodec.fromIntent(context, intent)
 
-        assertEquals(AppEntryAction.SharePdf(uri), action)
+        assertEquals(AppEntryAction.OpenPdf(uri), action)
     }
 
     @Test

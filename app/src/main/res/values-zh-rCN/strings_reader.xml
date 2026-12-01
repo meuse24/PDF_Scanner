@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_archive">存入归档</string>
+    <string name="reader_mode">阅读模式</string>
+    <string name="reader_edit_copy">编辑副本</string>
+</resources>

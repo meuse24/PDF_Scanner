@@ -3,6 +3,7 @@
 package info.meuse24.pdf_scanner.ui.home
 
 import android.app.Activity
+import kotlinx.coroutines.flow.receiveAsFlow
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -279,7 +280,10 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun importFile(pdfUri: Uri, filename: String) {
+    private val editCopies = kotlinx.coroutines.channels.Channel<Long>(kotlinx.coroutines.channels.Channel.BUFFERED)
+    val copiesToEdit = editCopies.receiveAsFlow()
+
+    fun importFile(pdfUri: Uri, filename: String, editCopy: Boolean = false) {
         if (_editLoading.value) return
         _editLoading.value = true
         viewModelScope.launch(dispatcherProvider.io) {
@@ -287,7 +291,7 @@ class HomeViewModel @Inject constructor(
                 val document = importCoordinator.importFile(pdfUri, filename)
                 assignToCurrentFolder(document.id)
                 requestScrollToAddedDocument(document.id)
-                maybeRequestPlayReview()
+                if (editCopy) editCopies.send(document.id) else maybeRequestPlayReview()
             } catch (exception: Exception) {
                 _error.value = exception.message ?: resourceProvider.getString(R.string.error_save_failed)
             } finally {

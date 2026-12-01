@@ -158,6 +158,7 @@ fun PdfViewerScreen(
     onNavigateToBusinessCard: (Long) -> Unit,
     onNavigateToTranslation: (Long) -> Unit,
     onNavigateToTableExport: (Long) -> Unit,
+    startEditing: Boolean = false,
     viewModel: PdfViewerViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -170,7 +171,7 @@ fun PdfViewerScreen(
     val errorNoPdfViewer = stringResource(R.string.error_no_pdf_viewer)
     val shareTitle = stringResource(R.string.share_pdf_title)
     val listState = rememberLazyListState()
-    var editSheetVisible by remember { mutableStateOf(false) }
+    var editSheetVisible by rememberSaveable { mutableStateOf(startEditing) }
     var inlineViewerSize by rememberSaveable(stateSaver = intSizeSaver) { mutableStateOf(IntSize.Zero) }
     var inlineScale by rememberSaveable(state.record?.filepath, state.record?.fileSize) {
         mutableFloatStateOf(state.zoomScale.coerceIn(1f, PDF_VIEWER_MAX_ZOOM_SCALE))
@@ -574,6 +575,10 @@ private fun ViewerErrorState(
             }
         }
         if (record != null) {
+            val context = LocalContext.current
+            TextButton(onClick = { openArchiveReader(context, record) }) {
+                Text(stringResource(R.string.reader_mode))
+            }
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = { onOpenExternal(record) }) {
                 Text(stringResource(R.string.action_open_external))
@@ -869,6 +874,7 @@ private fun ViewerActionBar(
     onOpenExternal: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     // Only the three most frequent actions stay visible; the rest moves into an overflow
     // menu. Seven tonal icon buttons no longer fit a phone width since the M3 button size
     // grew, and a horizontally scrolling action bar hides its own contents.
@@ -902,6 +908,10 @@ private fun ViewerActionBar(
                     expanded = overflowExpanded,
                     onDismissRequest = { overflowExpanded = false }
                 ) {
+                    ViewerOverflowItem(Icons.Default.FindInPage, R.string.reader_mode) {
+                        overflowExpanded = false
+                        openArchiveReader(context, record)
+                    }
                     onFillForm?.let { fillForm ->
                         ViewerOverflowItem(
                             icon = Icons.Default.EditNote,
@@ -969,3 +979,8 @@ private fun ViewerActionButton(
     }
 }
 
+
+private fun openArchiveReader(context: android.content.Context, record: Document) {
+    val intent = info.meuse24.pdf_scanner.util.buildPdfViewIntent(context, record) ?: return
+    context.startActivity(intent.setClass(context, info.meuse24.pdf_scanner.MainActivity::class.java))
+}

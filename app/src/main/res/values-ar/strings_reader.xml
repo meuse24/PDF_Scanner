@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_archive">أرشفة</string>
+    <string name="reader_mode">وضع القراءة</string>
+    <string name="reader_edit_copy">تعديل نسخة</string>
+</resources>

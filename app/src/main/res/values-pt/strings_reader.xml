@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_archive">Arquivar</string>
+    <string name="reader_mode">Modo de leitura</string>
+    <string name="reader_edit_copy">Editar uma cópia</string>
+</resources>

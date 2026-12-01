@@ -2,4 +2,8 @@
     <string name="reader_archive">存入归档</string>
     <string name="reader_mode">阅读模式</string>
     <string name="reader_edit_copy">编辑副本</string>
+    <string name="reader_pdf_title">PDF</string>
+    <string name="reader_link_unavailable">没有应用可以打开此链接</string>
+    <string name="reader_clear_history">清除阅读记录</string>
+    <string name="reader_history_cleared">阅读记录已清除</string>
 </resources>

@@ -1,6 +1,10 @@
 package info.meuse24.pdf_scanner.ui.navigation
 
+import android.net.Uri
+
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -65,6 +69,8 @@ import info.meuse24.pdf_scanner.ui.viewer.PdfViewerScreen
 import info.meuse24.pdf_scanner.util.AppLockAuthResult
 import info.meuse24.pdf_scanner.util.AppLockAvailability
 import info.meuse24.pdf_scanner.util.AppLockManager
+import info.meuse24.pdf_scanner.util.pdfContentUri
+import info.meuse24.pdf_scanner.ui.reader.PdfReaderScreen
 import kotlinx.coroutines.launch
 
 @Composable
@@ -78,8 +84,17 @@ internal fun AppNavigationHost(
     onThemeModeChange: (ThemeMode) -> Unit,
     pendingAppEntryAction: AppEntryAction?,
     onConsumeAppEntryAction: (AppEntryAction) -> Unit,
+    readerEnabled: Boolean,
+    onCloseExternalLaunch: () -> Unit,
+    onOfferAppEntryAction: (AppEntryAction) -> Unit,
     appLockManager: AppLockManager
 ) {
+    val homeAction = rememberUpdatedState(pendingAppEntryAction)
+    val addAction = rememberUpdatedState(addActionTrigger)
+    val landscape = rememberUpdatedState(isLandscapeCompact)
+    val canRead = rememberUpdatedState(readerEnabled)
+    val closeExternalLaunch = rememberUpdatedState(onCloseExternalLaunch)
+    val offerAction = rememberUpdatedState(onOfferAppEntryAction)
     NavHost(
         navController = navController,
         startDestination = Screen.Ablage.route,
@@ -89,11 +104,11 @@ internal fun AppNavigationHost(
     ) {
         homeNavGraph(
             navController = navController,
-            addActionTrigger = addActionTrigger,
+            addActionTrigger = addAction,
             onAddActionTriggered = onAddActionTriggered,
             onSelectionModeChange = onSelectionModeChange,
-            isLandscapeCompact = isLandscapeCompact,
-            pendingAppEntryAction = pendingAppEntryAction,
+            isLandscapeCompact = landscape,
+            pendingAppEntryAction = homeAction,
             onConsumeAppEntryAction = onConsumeAppEntryAction
         )
         infoNavGraph(
@@ -101,6 +116,30 @@ internal fun AppNavigationHost(
             onThemeModeChange = onThemeModeChange,
             appLockManager = appLockManager
         )
+        composable(
+            route = Screen.Reader.route,
+            arguments = listOf(
+                navArgument("uri") { type = NavType.StringType },
+                navArgument("archived") { type = NavType.BoolType; defaultValue = false },
+                navArgument("closeOnBack") { type = NavType.BoolType; defaultValue = false }
+            )
+        ) { entry ->
+            val uri = entry.arguments?.getString("uri")?.let(Uri::parse) ?: return@composable
+            if (canRead.value) {
+                val archived = entry.arguments?.getBoolean("archived") == true
+                val closeOnBack = entry.arguments?.getBoolean("closeOnBack") == true
+                PdfReaderScreen(
+                    uri = uri,
+                    onClose = {
+                        if (closeOnBack) closeExternalLaunch.value() else navController.popBackStack()
+                    },
+                    onArchive = if (archived) null else { editCopy ->
+                        navController.popBackStack()
+                        offerAction.value(AppEntryAction.SharePdf(uri, editCopy))
+                    }
+                )
+            }
+        }
         viewerNavGraph(navController = navController)
         editNavGraph(navController = navController)
         appendNavGraph(navController = navController)
@@ -110,20 +149,20 @@ internal fun AppNavigationHost(
 
 private fun NavGraphBuilder.homeNavGraph(
     navController: NavHostController,
-    addActionTrigger: Boolean,
+    addActionTrigger: State<Boolean>,
     onAddActionTriggered: () -> Unit,
     onSelectionModeChange: (Boolean) -> Unit,
-    isLandscapeCompact: Boolean,
-    pendingAppEntryAction: AppEntryAction?,
+    isLandscapeCompact: State<Boolean>,
+    pendingAppEntryAction: State<AppEntryAction?>,
     onConsumeAppEntryAction: (AppEntryAction) -> Unit
 ) {
     composable(Screen.Ablage.route) {
         HomeScreen(
-            addActionTrigger = addActionTrigger,
+            addActionTrigger = addActionTrigger.value,
             onAddActionTriggered = onAddActionTriggered,
             onSelectionModeChange = onSelectionModeChange,
-            isLandscapeCompact = isLandscapeCompact,
-            pendingAppEntryAction = pendingAppEntryAction,
+            isLandscapeCompact = isLandscapeCompact.value,
+            pendingAppEntryAction = pendingAppEntryAction.value,
             onConsumeAppEntryAction = onConsumeAppEntryAction,
             navigation = HomeNavigationCallbacks(
                 onSplit = { scanId -> navController.navigate(Screen.Split.createRoute(scanId)) },
@@ -151,7 +190,11 @@ private fun NavGraphBuilder.homeNavGraph(
                 onOcrReview = { scanId -> navController.navigate(Screen.OcrReview.createRoute(scanId)) },
                 onTranslation = { scanId -> navController.navigate(Screen.Translation.createRoute(scanId)) },
                 onExportTableCsv = { scanId -> navController.navigate(Screen.TableExport.createRoute(scanId)) },
-                onEditCopy = { scanId -> navController.navigate(Screen.Viewer.createRoute(scanId, edit = true)) },
+                onEditCopy = { scanId ->
+                    if (navController.currentDestination?.route == Screen.Ablage.route) {
+                        navController.navigate(Screen.Viewer.createRoute(scanId, edit = true))
+                    }
+                },
                 onViewer = { scanId -> navController.navigate(Screen.Viewer.createRoute(scanId)) },
                 onImagesToPdf = { navController.navigate(Screen.ImagesToPdf.route) }
             )
@@ -270,7 +313,13 @@ private fun NavGraphBuilder.viewerNavGraph(
         arguments = listOf(navArgument("scanId") { type = NavType.LongType },
             navArgument("edit") { type = NavType.BoolType; defaultValue = false })
     ) { entry ->
+        val context = LocalContext.current
         PdfViewerScreen(
+            onOpenReader = { record ->
+                pdfContentUri(context, record)?.let { uri ->
+                    navController.navigate(Screen.Reader.createRoute(uri, archived = true))
+                }
+            },
             startEditing = entry.arguments?.getBoolean("edit") == true,
             onNavigateBack = { navController.navigateUp() },
             onNavigateToSplit = { scanId -> navController.navigate(Screen.Split.createRoute(scanId)) },

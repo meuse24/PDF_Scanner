@@ -23,6 +23,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import info.meuse24.pdf_scanner.R
 import info.meuse24.pdf_scanner.ui.home.queryDisplayName
+import info.meuse24.pdf_scanner.util.fileProviderAuthority
+import info.meuse24.pdf_scanner.util.openReaderSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,7 +37,10 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val chooserTitle = stringResource(R.string.share_pdf_title)
-    val name by produceState(uri.lastPathSegment?.substringAfterLast('/') ?: "PDF", uri) {
+    val fallbackTitle = stringResource(R.string.reader_pdf_title)
+    val noLinkHandler = stringResource(R.string.reader_link_unavailable)
+    val historyCleared = stringResource(R.string.reader_history_cleared)
+    val name by produceState(uri.lastPathSegment?.substringAfterLast('/') ?: fallbackTitle, uri) {
         value = withContext(Dispatchers.IO) {
             runCatching { queryDisplayName(context, uri) }.getOrNull() ?: value
         }
@@ -43,6 +48,7 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
     var error by remember(uri) { mutableStateOf(false) }
     var attempt by remember(uri) { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
+    var webView by remember { mutableStateOf<WebView?>(null) }
     BackHandler(onBack = onClose)
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -71,7 +77,7 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
                                         file.delete()
                                         throw e
                                     }
-                                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file, name)
+                                    FileProvider.getUriForFile(context, fileProviderAuthority(context), file, name)
                                 }
                                 val intent = Intent(Intent.ACTION_SEND).setType("application/pdf")
                                     .putExtra(Intent.EXTRA_STREAM, shareUri)
@@ -85,17 +91,35 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
                             }
                         }
                     }) { Icon(Icons.Default.Share, stringResource(R.string.cd_share)) }
-                    if (onArchive != null) {
+                    if (onArchive != null || webView != null) {
                         var expanded by remember { mutableStateOf(false) }
                         Box {
                             IconButton(onClick = { expanded = true }) {
                                 Icon(Icons.Default.MoreVert, stringResource(R.string.pdf_viewer_more_actions))
                             }
                             DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.reader_archive)) },
-                                    onClick = { expanded = false; onArchive(false) })
-                                DropdownMenuItem(text = { Text(stringResource(R.string.reader_edit_copy)) },
-                                    onClick = { expanded = false; onArchive(true) })
+                                if (onArchive != null) {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.reader_archive)) },
+                                        onClick = { expanded = false; onArchive(false) })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.reader_edit_copy)) },
+                                        onClick = { expanded = false; onArchive(true) })
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.reader_clear_history)) },
+                                    enabled = webView != null,
+                                    onClick = {
+                                        expanded = false
+                                        webView?.evaluateJavascript(
+                                            "(() => { if (window.PDFViewerApplication) " +
+                                                "window.PDFViewerApplication.store = null; " +
+                                                "localStorage.removeItem('pdfjs.history'); return true; })()"
+                                        ) { cleared ->
+                                            if (cleared == "true") {
+                                                scope.launch { snackbar.showSnackbar(historyCleared) }
+                                            }
+                                        }
+                                    }
+                                )
                             }
                         }
                     }
@@ -124,11 +148,22 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
                                 blockNetworkLoads = true
                                 cacheMode = WebSettings.LOAD_NO_CACHE
                             }
-                            webViewClient = ReaderClient(activity, uri, name) { error = true }
+                            webViewClient = ReaderClient(
+                                context = activity,
+                                source = uri,
+                                title = name,
+                                onError = { error = true },
+                                onLinkUnavailable = { scope.launch { snackbar.showSnackbar(noLinkHandler) } }
+                            )
+                            webView = this
                             loadUrl(READER_URL)
                         }
                     },
-                    onRelease = { it.stopLoading(); it.destroy() }
+                    onRelease = {
+                        if (webView === it) webView = null
+                        it.stopLoading()
+                        it.destroy()
+                    }
                 )
             }
         }

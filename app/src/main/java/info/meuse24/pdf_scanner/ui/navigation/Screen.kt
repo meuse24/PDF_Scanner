@@ -1,5 +1,7 @@
 package info.meuse24.pdf_scanner.ui.navigation
 
+import android.net.Uri
+
 sealed class Screen(val route: String) {
     data object Ablage  : Screen("ablage")
     data object Trash : Screen("trash")
@@ -10,6 +12,10 @@ sealed class Screen(val route: String) {
     data object Info    : Screen("info")
     data object Privacy : Screen("privacy")
     data object LocalSync : Screen("local-sync")
+    data object Reader : Screen("reader?uri={uri}&archived={archived}&closeOnBack={closeOnBack}") {
+        fun createRoute(uri: Uri, archived: Boolean = false, closeOnBack: Boolean = false) =
+            "reader?uri=${Uri.encode(uri.toString())}&archived=$archived&closeOnBack=$closeOnBack"
+    }
     data object Viewer : Screen("viewer/{scanId}?edit={edit}") {
         fun createRoute(scanId: Long, edit: Boolean = false) = if (edit) "viewer/$scanId?edit=true" else "viewer/$scanId"
     }

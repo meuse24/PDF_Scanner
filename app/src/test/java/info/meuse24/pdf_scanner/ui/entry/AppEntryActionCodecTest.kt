@@ -13,6 +13,11 @@ import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.mock
 
 class AppEntryActionCodecTest {
+    private val sourceContext = mock(Context::class.java).also {
+        `when`(it.packageName).thenReturn("info.meuse24.pdf_scanner")
+        `when`(it.contentResolver).thenReturn(mock(ContentResolver::class.java))
+    }
+
 
     @Test
     fun `parses shared pdf from extra stream single uri`() {
@@ -20,7 +25,7 @@ class AppEntryActionCodecTest {
         val intent = mockSendIntent(type = "application/pdf")
         stubSingleExtraStream(intent, uri)
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.SharePdf(uri), action)
     }
@@ -32,7 +37,7 @@ class AppEntryActionCodecTest {
         val intent = mockSendMultipleIntent(type = "image/*")
         stubArrayListExtraStream(intent, arrayListOf(first, second))
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.ShareImages(listOf(first, second)), action)
     }
@@ -45,7 +50,7 @@ class AppEntryActionCodecTest {
             `when`(clipData).thenReturn(mockedClipData)
         }
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.SharePdf(uri), action)
     }
@@ -59,7 +64,7 @@ class AppEntryActionCodecTest {
             `when`(clipData).thenReturn(mockedClipData)
         }
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.ShareImages(listOf(first, second)), action)
     }
@@ -69,7 +74,7 @@ class AppEntryActionCodecTest {
         val uri = mockUri("invoice_2026.pdf")
         val intent = mockViewIntent(type = null, data = uri)
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.OpenPdf(uri), action)
     }
@@ -79,7 +84,7 @@ class AppEntryActionCodecTest {
         val uri = mockUri("camera_import.heic")
         val intent = mockViewIntent(type = null, data = uri)
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.ShareImages(listOf(uri)), action)
     }
@@ -101,7 +106,7 @@ class AppEntryActionCodecTest {
         val intent = mockSendIntent(type = "application/x-pdf")
         stubSingleExtraStream(intent, uri)
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertEquals(AppEntryAction.SharePdf(uri), action)
     }
@@ -113,7 +118,7 @@ class AppEntryActionCodecTest {
         val intent = mockSendMultipleIntent(type = "application/pdf")
         stubArrayListExtraStream(intent, arrayListOf(first, second))
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertNull(action)
     }
@@ -124,9 +129,48 @@ class AppEntryActionCodecTest {
         val intent = mockSendIntent(type = "text/plain")
         stubSingleExtraStream(intent, uri)
 
-        val action = AppEntryActionCodec.fromIntent(intent)
+        val action = AppEntryActionCodec.fromIntent(sourceContext, intent)
 
         assertNull(action)
+    }
+
+    @Test
+    fun `external view rejects own provider even when the sender sets the read grant flag`() {
+        val uri = mockUri("archive.pdf")
+        `when`(uri.authority).thenReturn("10@info.meuse24.pdf_scanner.fileprovider")
+        val context = mockContextWithResolvedType(uri, "application/pdf")
+        `when`(context.packageName).thenReturn("info.meuse24.pdf_scanner")
+        val intent = mockViewIntent("application/pdf", uri)
+        `when`(intent.flags).thenReturn(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+        assertNull(AppEntryActionCodec.fromIntent(context, intent))
+    }
+
+    @Test
+    fun `external share also rejects own provider`() {
+        val uri = mockUri("archive.pdf")
+        `when`(uri.authority).thenReturn("info.meuse24.pdf_scanner.fileprovider")
+        val context = mockContextWithResolvedType(uri, "application/pdf")
+        `when`(context.packageName).thenReturn("info.meuse24.pdf_scanner")
+        val intent = mockSendIntent("application/pdf")
+        stubSingleExtraStream(intent, uri)
+
+        assertNull(AppEntryActionCodec.fromIntent(context, intent))
+    }
+
+    @Test
+    fun `only an initial activity launch closes the activity when leaving the reader`() {
+        val uri = mockUri("external.pdf")
+        val intent = mockViewIntent("application/pdf", uri)
+        val viewModel = AppEntryActionViewModel()
+
+        viewModel.offerIntent(sourceContext, intent, launchedActivity = true)
+        viewModel.offerIntent(sourceContext, intent)
+
+        assertEquals(
+            listOf(AppEntryAction.OpenPdf(uri, closeOnBack = true), AppEntryAction.OpenPdf(uri)),
+            viewModel.pendingActions.value
+        )
     }
 
     private fun mockSendIntent(type: String?): Intent = mock(Intent::class.java).also { intent ->
@@ -173,6 +217,8 @@ class AppEntryActionCodecTest {
 
     private fun mockUri(lastPathSegment: String): Uri = mock(Uri::class.java).also { uri ->
         `when`(uri.lastPathSegment).thenReturn(lastPathSegment)
+        `when`(uri.scheme).thenReturn("content")
+        `when`(uri.authority).thenReturn("other.documents")
     }
 
     private fun mockContextWithResolvedType(uri: Uri, mimeType: String): Context {

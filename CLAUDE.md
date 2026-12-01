@@ -32,7 +32,7 @@ Hilt-Cache-Workaround (fehlende generierte Klassen): `./gradlew installDebug --n
 
 ## Projekt
 
-**App:** M24 PDF-Scanner („PDF Scan") | **Paket:** `info.meuse24.pdf_scanner` | **Min SDK:** 29 | **Target SDK:** 36 | **Version:** 2.5 (Code 13)
+**App:** M24 PDF-Scanner („PDF Scan") | **Paket:** `info.meuse24.pdf_scanner` | **Min SDK:** 29 | **Target SDK:** 36 | **Version:** 2.8.2 (Code 18)
 
 ### Schichtübersicht
 
@@ -87,7 +87,7 @@ Hilt-Cache-Workaround (fehlende generierte Klassen): `./gradlew installDebug --n
 - **Löschen** = Soft-Delete in Papierkorb; endgültige Dateilöschung nur via Purge/Retention.
 - PDFs in `context.filesDir/scans/`; FileProvider-Authority: `${applicationId}.fileprovider`.
 - Import via `ActivityResultContracts.OpenDocument()` (MIME `application/pdf`); sofort nach `filesDir/scans/` kopiert.
-- Share-/Open-Intents (`ACTION_SEND`/`ACTION_SEND_MULTIPLE`/`ACTION_VIEW`) → `AppEntryAction.SharePdf`/`ShareImages` → normale Import-UX.
+- `ACTION_VIEW` für PDFs → `AppEntryAction.OpenPdf` → interne Reader-Route. `ACTION_SEND` für PDFs und externe Bild-Intents führen zum Import. Eigene FileProvider-URIs werden an externen Einstiegspunkten abgewiesen.
 - Decoder-Reihenfolge: `EXTRA_STREAM` (Liste) → `EXTRA_STREAM` (einzeln) → `ClipData` → `intent.data`; MIME aus Intent, `ClipData.Description`, bei `content://` zusätzlich `ContentResolver.getType(uri)`.
 - `ACTION_SEND_MULTIPLE` unterstützt absichtlich nur Bilder; mehrere PDFs werden nicht implizit gemerged.
 - Doppelte Dateinamen: `domain/common/resolveUniqueFilename()` (`_2`, `_3`, …).

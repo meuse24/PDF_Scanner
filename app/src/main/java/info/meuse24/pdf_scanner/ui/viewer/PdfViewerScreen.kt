@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
@@ -158,6 +159,7 @@ fun PdfViewerScreen(
     onNavigateToBusinessCard: (Long) -> Unit,
     onNavigateToTranslation: (Long) -> Unit,
     onNavigateToTableExport: (Long) -> Unit,
+    onOpenReader: (Document) -> Unit,
     startEditing: Boolean = false,
     viewModel: PdfViewerViewModel = hiltViewModel()
 ) {
@@ -284,6 +286,7 @@ fun PdfViewerScreen(
                 record = state.record,
                 onRetry = viewModel::retry,
                 onNavigateBack = onNavigateBack,
+                onOpenReader = onOpenReader,
                 onOpenExternal = { record ->
                     if (!openPdfExternally(context, record)) {
                         showMessage(errorNoPdfViewer)
@@ -295,6 +298,7 @@ fun PdfViewerScreen(
                 record = state.record,
                 onRetry = viewModel::retry,
                 onNavigateBack = onNavigateBack,
+                onOpenReader = onOpenReader,
                 onOpenExternal = { record ->
                     if (!openPdfExternally(context, record)) {
                         showMessage(errorNoPdfViewer)
@@ -451,6 +455,7 @@ fun PdfViewerScreen(
                             },
                             onExport = viewModel::exportCurrentPdf,
                             onPrint = { viewModel.requestPrint(record) },
+                            onOpenReader = { onOpenReader(record) },
                             onOpenExternal = {
                                 if (!openPdfExternally(context, record)) {
                                     showMessage(errorNoPdfViewer)
@@ -543,6 +548,7 @@ private fun ViewerErrorState(
     record: Document?,
     onRetry: () -> Unit,
     onNavigateBack: () -> Unit,
+    onOpenReader: (Document) -> Unit,
     onOpenExternal: (Document) -> Unit
 ) {
     Column(
@@ -575,11 +581,10 @@ private fun ViewerErrorState(
             }
         }
         if (record != null) {
-            val context = LocalContext.current
-            TextButton(onClick = { openArchiveReader(context, record) }) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = { onOpenReader(record) }) {
                 Text(stringResource(R.string.reader_mode))
             }
-            Spacer(Modifier.height(8.dp))
             TextButton(onClick = { onOpenExternal(record) }) {
                 Text(stringResource(R.string.action_open_external))
             }
@@ -871,10 +876,10 @@ private fun ViewerActionBar(
     onShare: () -> Unit,
     onExport: () -> Unit,
     onPrint: () -> Unit,
+    onOpenReader: () -> Unit,
     onOpenExternal: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     // Only the three most frequent actions stay visible; the rest moves into an overflow
     // menu. Seven tonal icon buttons no longer fit a phone width since the M3 button size
     // grew, and a horizontally scrolling action bar hides its own contents.
@@ -908,9 +913,9 @@ private fun ViewerActionBar(
                     expanded = overflowExpanded,
                     onDismissRequest = { overflowExpanded = false }
                 ) {
-                    ViewerOverflowItem(Icons.Default.FindInPage, R.string.reader_mode) {
+                    ViewerOverflowItem(Icons.AutoMirrored.Filled.LibraryBooks, R.string.reader_mode) {
                         overflowExpanded = false
-                        openArchiveReader(context, record)
+                        onOpenReader()
                     }
                     onFillForm?.let { fillForm ->
                         ViewerOverflowItem(
@@ -977,10 +982,4 @@ private fun ViewerActionButton(
             contentDescription = stringResource(labelRes)
         )
     }
-}
-
-
-private fun openArchiveReader(context: android.content.Context, record: Document) {
-    val intent = info.meuse24.pdf_scanner.util.buildPdfViewIntent(context, record) ?: return
-    context.startActivity(intent.setClass(context, info.meuse24.pdf_scanner.MainActivity::class.java))
 }

@@ -1,9 +1,10 @@
 package info.meuse24.pdf_scanner.ui.reader
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Environment
+import info.meuse24.pdf_scanner.util.openReaderSource
 import android.print.PrintManager
 import android.webkit.MimeTypeMap
 import android.webkit.WebResourceRequest
@@ -11,8 +12,6 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.InputStream
 
 private const val HOST = "appassets.androidplatform.net"
 internal const val READER_URL = "https://appassets.androidplatform.net/pdfjs/web/viewer.html?file=/document.pdf"
@@ -22,7 +21,8 @@ internal class ReaderClient(
     private val context: Context,
     private val source: Uri,
     private val title: String,
-    private val onError: () -> Unit
+    private val onError: () -> Unit,
+    private val onLinkUnavailable: () -> Unit
 ) : WebViewClient() {
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
         val uri = request.url
@@ -78,8 +78,10 @@ internal class ReaderClient(
                 try {
                     val action = if (url.scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW
                     context.startActivity(Intent(action, url))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    onError()
+                } catch (_: ActivityNotFoundException) {
+                    onLinkUnavailable()
+                } catch (_: SecurityException) {
+                    onLinkUnavailable()
                 }
         }
         return true
@@ -87,18 +89,4 @@ internal class ReaderClient(
 
     private fun missing() = WebResourceResponse("text/plain", "UTF-8", 404, "Not found",
         emptyMap(), ByteArrayInputStream(byteArrayOf()))
-}
-
-internal fun openReaderSource(context: Context, uri: Uri): InputStream? = when (uri.scheme) {
-    "content" -> context.contentResolver.openInputStream(uri)
-    "file" -> {
-        publicReaderFile(uri)?.inputStream()
-    }
-    else -> null
-}
-
-internal fun publicReaderFile(uri: Uri): File? {
-    val file = uri.path?.let { File(it).canonicalFile } ?: return null
-    val root = Environment.getExternalStorageDirectory().canonicalFile
-    return file.takeIf { it.toPath().startsWith(root.toPath()) }
 }

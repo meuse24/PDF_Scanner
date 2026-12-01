@@ -4,16 +4,20 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Environment
 import androidx.core.content.FileProvider
 import info.meuse24.pdf_scanner.domain.model.Document
 import java.io.File
+import java.io.InputStream
+
+internal fun fileProviderAuthority(context: Context): String = "${context.packageName}.fileprovider"
 
 fun pdfContentUri(context: Context, record: Document): Uri? {
     val file = File(record.filepath)
     if (!file.exists()) return null
     return FileProvider.getUriForFile(
         context,
-        "${context.packageName}.fileprovider",
+        fileProviderAuthority(context),
         file
     )
 }
@@ -54,3 +58,22 @@ fun openPdfExternally(context: Context, record: Document): Boolean {
     }
 }
 
+internal fun openReaderSource(context: Context, uri: Uri): InputStream? = when (uri.scheme) {
+    "content" -> context.contentResolver.openInputStream(uri)
+    "file" -> {
+        publicReaderFile(uri)?.inputStream()
+    }
+    else -> null
+}
+
+internal fun publicReaderFile(uri: Uri): File? {
+    val file = uri.path?.let { File(it).canonicalFile } ?: return null
+    val root = Environment.getExternalStorageDirectory().canonicalFile
+    val path = file.toPath()
+    val sharedRoot = root.toPath()
+    return file.takeIf {
+        path.startsWith(sharedRoot) &&
+            !path.startsWith(sharedRoot.resolve("Android/data")) &&
+            !path.startsWith(sharedRoot.resolve("Android/obb"))
+    }
+}

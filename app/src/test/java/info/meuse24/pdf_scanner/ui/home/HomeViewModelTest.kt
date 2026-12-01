@@ -56,6 +56,7 @@ import info.meuse24.pdf_scanner.domain.model.AppSettings
 import info.meuse24.pdf_scanner.domain.gateway.DownloadEntry
 import info.meuse24.pdf_scanner.domain.gateway.DownloadsStorage
 import info.meuse24.pdf_scanner.util.PlayReviewPromptManager
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -69,6 +70,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -270,6 +272,34 @@ class HomeViewModelTest {
         )
 
         assertNull(viewModel.addedDocumentScrollRequest.value)
+    }
+
+    @Test
+    fun `editing an imported copy emits only to an active collector`() = runTest(testDispatcher) {
+        val uri = mock(Uri::class.java)
+        val importedDocument = Document(
+            id = 23L,
+            filename = "Editable copy",
+            filepath = File(tmpFolder.root, "editable-copy.pdf").absolutePath,
+            timestamp = 100L,
+            pageCount = 1,
+            fileSize = 10L
+        )
+        `when`(importFileUseCase(uri, importedDocument.filename)).thenReturn(importedDocument)
+        val viewModel = buildViewModel()
+        viewModel.importFile(uri, importedDocument.filename, editCopy = true)
+        advanceUntilIdle()
+
+        val opened = mutableListOf<Long>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.copiesToEdit.collect { opened += it }
+        }
+        runCurrent()
+        assertTrue(opened.isEmpty())
+
+        viewModel.importFile(uri, importedDocument.filename, editCopy = true)
+        advanceUntilIdle()
+        assertEquals(listOf(importedDocument.id), opened)
     }
 
     @Test
@@ -1253,5 +1283,3 @@ private class HomeTestFolderRepository : FolderRepository {
     override suspend fun deleteFolder(id: Long) = Unit
     override suspend fun folderExists(id: Long): Boolean = false
 }
-
-

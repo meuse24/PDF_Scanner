@@ -2,4 +2,8 @@
     <string name="reader_archive">Archive</string>
     <string name="reader_mode">Reading mode</string>
     <string name="reader_edit_copy">Edit a copy</string>
+    <string name="reader_pdf_title">PDF</string>
+    <string name="reader_link_unavailable">No app can open this link</string>
+    <string name="reader_clear_history">Clear reading history</string>
+    <string name="reader_history_cleared">Reading history cleared</string>
 </resources>

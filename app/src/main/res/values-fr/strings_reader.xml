@@ -2,4 +2,8 @@
     <string name="reader_archive">Archiver</string>
     <string name="reader_mode">Mode lecture</string>
     <string name="reader_edit_copy">Modifier une copie</string>
+    <string name="reader_pdf_title">PDF</string>
+    <string name="reader_link_unavailable">Aucune application ne peut ouvrir ce lien</string>
+    <string name="reader_clear_history">Effacer l’historique de lecture</string>
+    <string name="reader_history_cleared">Historique de lecture effacé</string>
 </resources>

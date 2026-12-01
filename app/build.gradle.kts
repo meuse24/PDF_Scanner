@@ -1,5 +1,9 @@
 
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import java.util.Properties
+import java.util.zip.ZipFile
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -9,30 +13,97 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
-// Mozilla's unmodified legacy distribution is vendored for reproducible offline builds.
-val pdfJsAssets = layout.buildDirectory.dir("generated/readerAssets")
-val preparePdfReader by tasks.registering(Sync::class) {
-    from(zipTree(file("vendor/pdfjs-6.5.438-legacy-dist.zip"))) {
-        into("pdfjs")
-        exclude("**/*.map", "**/*.pdf", "web/debugger.*")
-        filesMatching("web/viewer.html") {
-            filter { line: String -> line.replace("<title>PDF.js viewer</title>",
-                "<title>PDF</title><script src='reader.js'></script><link rel='stylesheet' href='reader.css'>")
-                .replace("connect-src *", "connect-src 'self'") }
+// Keep the upstream archive intact and package only the assets this reader uses.
+@CacheableTask
+abstract class PreparePdfReaderAssets : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val distribution: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystem: FileSystemOperations
+
+    @TaskAction
+    fun generate() {
+        val output = outputDirectory.get().asFile
+        fileSystem.delete { delete(output) }
+        val root = output.resolve("pdfjs").toPath()
+        val localePrefix = "web/locale/"
+        val appLanguages = setOf("ar", "de", "en", "es", "fr", "hi", "ja", "pt", "ru", "zh")
+
+        ZipFile(distribution.get().asFile).use { zip ->
+            val localeIndex = "${localePrefix}locale.json"
+            val translations = JsonSlurper().parseText(zip.getInputStream(zip.getEntry(localeIndex))
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }) as Map<*, *>
+            val packagedTranslations = translations.entries.associate { (tag, path) ->
+                tag.toString() to path.toString()
+            }.filterKeys { it.substringBefore('-') in appLanguages }
+            check("en-us" in packagedTranslations) { "PDF.js English fallback locale is missing" }
+            val localeFiles = packagedTranslations.values.map { localePrefix + it }.toSet()
+            check(localeFiles.all { zip.getEntry(it) != null }) { "PDF.js locale index references missing assets" }
+            val patchedFiles = setOf("web/viewer.html", "web/viewer.mjs")
+            check(patchedFiles.all { zip.getEntry(it) != null }) { "PDF.js viewer patch input is missing" }
+
+            for (entry in zip.entries()) {
+                val name = entry.name
+                if (entry.isDirectory || name.endsWith(".map") || name.endsWith(".pdf") ||
+                    name.startsWith("web/debugger.") || name.startsWith("build/pdf.sandbox.") ||
+                    (name.startsWith(localePrefix) && name != localeIndex && name !in localeFiles)
+                ) continue
+
+                val target = root.resolve(name).normalize()
+                check(target.startsWith(root)) { "Invalid PDF.js archive path: $name" }
+                val file = target.toFile()
+                file.parentFile.mkdirs()
+                when (name) {
+                    localeIndex -> file.writeText(JsonOutput.toJson(packagedTranslations))
+                    in patchedFiles -> {
+                        val input = zip.getInputStream(entry).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        file.writeText(patchViewer(name, input))
+                    }
+                    else -> zip.getInputStream(entry).use { input ->
+                        file.outputStream().use { outputStream -> input.copyTo(outputStream) }
+                    }
+                }
+            }
         }
-        // Android prints asynchronously. Retain the rendered pages until the spooler has them.
-        filesMatching("web/viewer.mjs") {
-            filter { line: String -> when (line.trim()) {
-                "print.call(window);" -> "window.addEventListener('readerprintdone', resolve, {once:true});"
-                "setTimeout(resolve, 20);" -> "window.location.href = 'reader-action:print';"
-                else -> line
-            } }
-        }
-        filteringCharset = "UTF-8"
     }
-    into(pdfJsAssets)
+
+    private fun patchViewer(name: String, input: String): String = when (name) {
+        "web/viewer.html" -> input.replaceOnce(
+            "<title>PDF.js viewer</title>",
+            "<title>PDF</title><script src='reader.js'></script>"
+        ).replaceOnce(
+            "<link rel=\"stylesheet\" href=\"viewer.css\" />",
+            "<link rel=\"stylesheet\" href=\"viewer.css\" /><link rel='stylesheet' href='reader.css'>"
+        ).replaceOnce("connect-src *", "connect-src 'self'")
+        // Keep rendered pages available while the Android spooler is open.
+        else -> input.replaceOnce(
+            "print.call(window);",
+            "window.addEventListener('readerprintdone', resolve, {once:true});"
+        ).replaceOnce("setTimeout(resolve, 20);", "window.location.href = 'reader-action:print';")
+    }
+
+    private fun String.replaceOnce(old: String, replacement: String): String {
+        val first = indexOf(old)
+        check(first >= 0 && indexOf(old, first + old.length) < 0) {
+            "Expected exactly one PDF.js patch point: $old"
+        }
+        return replaceRange(first, first + old.length, replacement)
+    }
 }
-tasks.named("preBuild").configure { dependsOn(preparePdfReader) }
+
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.register<PreparePdfReaderAssets>("prepare${variant.name.replaceFirstChar { it.uppercaseChar() }}PdfReader") {
+            distribution.set(layout.projectDirectory.file("vendor/pdfjs-6.5.438-legacy-dist.zip"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(task, PreparePdfReaderAssets::outputDirectory)
+    }
+}
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
@@ -150,7 +221,6 @@ android {
         }
     }
     sourceSets {
-        getByName("main").assets.directories.add(pdfJsAssets.get().asFile.path)
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
     }
 }

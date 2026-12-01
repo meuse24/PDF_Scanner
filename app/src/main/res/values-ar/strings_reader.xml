@@ -2,4 +2,8 @@
     <string name="reader_archive">أرشفة</string>
     <string name="reader_mode">وضع القراءة</string>
     <string name="reader_edit_copy">تعديل نسخة</string>
+    <string name="reader_pdf_title">PDF</string>
+    <string name="reader_link_unavailable">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
+    <string name="reader_clear_history">محو سجل القراءة</string>
+    <string name="reader_history_cleared">تم محو سجل القراءة</string>
 </resources>

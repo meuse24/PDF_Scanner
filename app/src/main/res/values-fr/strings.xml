@@ -98,7 +98,7 @@
     <string name="action_export_as_jpg">Exporter vers un dossier JPG</string>
     <string name="error_device_unsupported">Scanner non pris en charge sur cet appareil</string>
     <string name="share_pdf_title">Partager le PDF</string>
-    <string name="help_item_external_share">Vous pouvez envoyer ou ouvrir des PDF et des images depuis une autre app dans M24 PDF Scanner via le partage Android ou Ouvrir avec. Les PDF ouvrent le dialogue d’import habituel ; les images partagées ou ouvertes lancent le flux Images vers PDF. Si le verrouillage de l’app est actif, les fichiers entrants attendent le déverrouillage.</string>
+    <string name="help_item_external_share">Vous pouvez envoyer ou ouvrir des PDF et des images depuis une autre app dans M24 PDF Scanner via le partage Android ou Ouvrir avec. Les PDF ouverts s’affichent dans le lecteur et les PDF partagés ouvrent la boîte de dialogue d’import ; les images partagées ou ouvertes lancent le flux Images vers PDF. Si le verrouillage de l’app est actif, les fichiers entrants attendent le déverrouillage.</string>
     <string name="scan_item_subtitle">%1$s · %2$d p. · %3$s</string>
     <string name="help_screen_title">Instructions</string>
     <string name="help_section_contents">Sommaire</string>

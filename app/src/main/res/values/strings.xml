@@ -116,7 +116,7 @@
 
     <!-- Home: share -->
     <string name="share_pdf_title">Share PDF</string>
-    <string name="help_item_external_share">You can send or open PDFs and images from another app in M24 PDF Scanner via Android Share or Open with. PDFs open the normal save-import dialog; shared or opened images open the Images to PDF flow. If App Lock is enabled, incoming files wait until the app is unlocked.</string>
+    <string name="help_item_external_share">You can send or open PDFs and images from another app in M24 PDF Scanner via Android Share or Open with. Opened PDFs appear in the reader, and shared PDFs open the import dialog; shared or opened images open the Images to PDF flow. If App Lock is enabled, incoming files wait until the app is unlocked.</string>
 
     <!-- Scan list item — %1$s date, %2$d pages, %3$s size -->
     <string name="scan_item_subtitle">%1$s · %2$d p. · %3$s</string>

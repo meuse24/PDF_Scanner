@@ -3,7 +3,6 @@
 package info.meuse24.pdf_scanner.ui.home
 
 import android.app.Activity
-import kotlinx.coroutines.flow.receiveAsFlow
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -35,10 +34,12 @@ import info.meuse24.pdf_scanner.domain.model.OcrResultStats
 import info.meuse24.pdf_scanner.domain.model.OcrThresholds
 import info.meuse24.pdf_scanner.domain.model.hasDocxExportText
 import info.meuse24.pdf_scanner.domain.gateway.ResourceProvider
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -280,8 +281,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private val editCopies = kotlinx.coroutines.channels.Channel<Long>(kotlinx.coroutines.channels.Channel.BUFFERED)
-    val copiesToEdit = editCopies.receiveAsFlow()
+    private val editCopies = MutableSharedFlow<Long>(extraBufferCapacity = 1)
+    val copiesToEdit = editCopies.asSharedFlow()
 
     fun importFile(pdfUri: Uri, filename: String, editCopy: Boolean = false) {
         if (_editLoading.value) return
@@ -291,7 +292,7 @@ class HomeViewModel @Inject constructor(
                 val document = importCoordinator.importFile(pdfUri, filename)
                 assignToCurrentFolder(document.id)
                 requestScrollToAddedDocument(document.id)
-                if (editCopy) editCopies.send(document.id) else maybeRequestPlayReview()
+                if (editCopy) editCopies.tryEmit(document.id) else maybeRequestPlayReview()
             } catch (exception: Exception) {
                 _error.value = exception.message ?: resourceProvider.getString(R.string.error_save_failed)
             } finally {

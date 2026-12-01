@@ -106,7 +106,7 @@
     <string name="action_export_as_jpg">تصدير إلى مجلد JPG</string>
     <string name="error_device_unsupported">الماسح الضوئي غير مدعوم على هذا الجهاز</string>
     <string name="share_pdf_title">مشاركة PDF</string>
-    <string name="help_item_external_share">يمكنك إرسال ملفات PDF أو الصور من تطبيق آخر إلى M24 PDF Scanner عبر مشاركة Android أو Open with. تفتح ملفات PDF مربع حوار الاستيراد والحفظ المعتاد، وتفتح الصور المشتركة أو المفتوحة باستخدام التطبيق مسار الصور إلى PDF. إذا كان قفل التطبيق مفعّلًا، تنتظر الملفات الواردة حتى يتم فتح التطبيق.</string>
+    <string name="help_item_external_share">يمكنك إرسال ملفات PDF أو الصور من تطبيق آخر إلى M24 PDF Scanner عبر مشاركة Android أو Open with. تظهر ملفات PDF المفتوحة في القارئ، وتفتح الملفات المشتركة مربع حوار الاستيراد، وتفتح الصور المشتركة أو المفتوحة باستخدام التطبيق مسار الصور إلى PDF. إذا كان قفل التطبيق مفعّلًا، تنتظر الملفات الواردة حتى يتم فتح التطبيق.</string>
     <string name="scan_item_subtitle">%1$s · %2$d ص. · %3$s</string>
     <string name="help_screen_title">التعليمات</string>
     <string name="help_section_contents">المحتويات</string>

@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.lifecycle.ViewModel
+import info.meuse24.pdf_scanner.util.publicReaderFile
+import info.meuse24.pdf_scanner.util.fileProviderAuthority
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +16,7 @@ sealed interface AppEntryAction {
     data object ScanNew : AppEntryAction
     data object ImportImages : AppEntryAction
     data object OpenTrash : AppEntryAction
-    data class OpenPdf(val uri: Uri) : AppEntryAction
+    data class OpenPdf(val uri: Uri, val closeOnBack: Boolean = false) : AppEntryAction
     data class SharePdf(val uri: Uri, val editCopy: Boolean = false) : AppEntryAction
     data class ShareImages(val uris: List<Uri>) : AppEntryAction
 }
@@ -32,9 +34,7 @@ object AppEntryActionCodec {
         putExtra(EXTRA_KEY, actionValue)
     }
 
-    fun fromIntent(intent: Intent?): AppEntryAction? = fromIntent(context = null, intent = intent)
-
-    fun fromIntent(context: Context?, intent: Intent?): AppEntryAction? {
+    fun fromIntent(context: Context, intent: Intent?): AppEntryAction? {
         intent ?: return null
 
         intent.getStringExtra(EXTRA_KEY)?.let { value ->
@@ -54,8 +54,9 @@ object AppEntryActionCodec {
         }
     }
 
-    private fun parseView(context: Context?, intent: Intent): AppEntryAction? {
+    private fun parseView(context: Context, intent: Intent): AppEntryAction? {
         val uri = intent.data ?: intent.firstClipDataUri() ?: return null
+        if (!uri.isExternalSource(context)) return null
         return when {
             intent.matchesPdf(context, uri) -> AppEntryAction.OpenPdf(uri)
             intent.matchesImage(context, uri) -> AppEntryAction.ShareImages(listOf(uri))
@@ -63,8 +64,9 @@ object AppEntryActionCodec {
         }
     }
 
-    private fun parseSingleShare(context: Context?, intent: Intent): AppEntryAction? {
+    private fun parseSingleShare(context: Context, intent: Intent): AppEntryAction? {
         val uri = intent.sharedUris().firstOrNull() ?: return null
+        if (!uri.isExternalSource(context)) return null
         return when {
             intent.matchesPdf(context, uri) -> AppEntryAction.SharePdf(uri)
             intent.matchesImage(context, uri) -> AppEntryAction.ShareImages(listOf(uri))
@@ -72,13 +74,13 @@ object AppEntryActionCodec {
         }
     }
 
-    private fun parseMultipleShare(context: Context?, intent: Intent): AppEntryAction? {
+    private fun parseMultipleShare(context: Context, intent: Intent): AppEntryAction? {
         val uris = intent.sharedUris()
         if (uris.isEmpty()) return null
 
         // Multiple-share import intentionally supports images only.
         // Multiple PDFs are not auto-merged implicitly.
-        return if (uris.all { uri -> intent.matchesImage(context, uri) }) {
+        return if (uris.all { uri -> uri.isExternalSource(context) && intent.matchesImage(context, uri) }) {
             AppEntryAction.ShareImages(uris)
         } else {
             null
@@ -89,6 +91,11 @@ object AppEntryActionCodec {
 class AppEntryActionViewModel : ViewModel() {
     private val _pendingActions = MutableStateFlow<List<AppEntryAction>>(emptyList())
     val pendingActions: StateFlow<List<AppEntryAction>> = _pendingActions.asStateFlow()
+
+    fun offerIntent(context: Context, intent: Intent?, launchedActivity: Boolean = false) {
+        val action = AppEntryActionCodec.fromIntent(context, intent) ?: return
+        offer(if (action is AppEntryAction.OpenPdf) action.copy(closeOnBack = launchedActivity) else action)
+    }
 
     fun offer(action: AppEntryAction) {
         _pendingActions.update { current -> current + action }
@@ -153,23 +160,27 @@ private fun Intent.firstClipDataUri(): Uri? = clipData
             .firstOrNull()
     }
 
-private fun Intent.matchesPdf(context: Context?, uri: Uri): Boolean = resolvedMimeTypes(context, uri).any {
+private fun Intent.matchesPdf(context: Context, uri: Uri): Boolean = resolvedMimeTypes(context, uri).any {
     it.equals("application/pdf", ignoreCase = true) ||
         it.equals("application/x-pdf", ignoreCase = true)
 } || uri.looksLikePdf()
 
-private fun Intent.matchesImage(context: Context?, uri: Uri): Boolean = resolvedMimeTypes(context, uri).any {
+private fun Intent.matchesImage(context: Context, uri: Uri): Boolean = resolvedMimeTypes(context, uri).any {
     it.startsWith("image/", ignoreCase = true)
 } || uri.looksLikeImage()
 
-private fun Intent.resolvedMimeTypes(context: Context?, uri: Uri): Set<String> = buildSet {
+private fun Intent.resolvedMimeTypes(context: Context, uri: Uri): Set<String> = buildSet {
     type?.let(::add)
     clipData?.description?.let { description ->
         repeat(description.mimeTypeCount) { index ->
             description.getMimeType(index)?.let(::add)
         }
     }
-    context?.contentResolver?.getType(uri)?.let(::add)
+    try {
+        context.contentResolver.getType(uri)?.let(::add)
+    } catch (_: SecurityException) {
+        // The resolver may hide the MIME type even when the intent provides one.
+    }
 }
 
 private fun Uri.looksLikePdf(): Boolean {
@@ -184,4 +195,15 @@ private fun Uri.looksLikeImage(): Boolean {
         ?.substringAfterLast('.', "")
         ?.lowercase()
     return extension in setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif", "tif", "tiff")
+}
+
+
+private fun Uri.isExternalSource(context: Context): Boolean {
+    return when (scheme) {
+        "content" -> authority?.substringAfterLast('@')?.takeIf { it.isNotBlank() }?.let {
+            !it.equals(fileProviderAuthority(context), ignoreCase = true)
+        } == true
+        "file" -> runCatching { publicReaderFile(this) != null }.getOrDefault(false)
+        else -> false
+    }
 }

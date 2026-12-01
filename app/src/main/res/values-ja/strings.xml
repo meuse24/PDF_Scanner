@@ -96,7 +96,7 @@
     <string name="action_export_as_jpg">JPGフォルダとしてエクスポート</string>
     <string name="error_device_unsupported">このデバイスはスキャナーをサポートしていません</string>
     <string name="share_pdf_title">PDF を共有</string>
-    <string name="help_item_external_share">Android の共有や Open with を使って、他のアプリから PDF や画像を M24 PDF Scanner に渡せます。PDF は通常のインポート保存ダイアログを開き、共有またはこのアプリで開いた画像は画像から PDF へのフローを開きます。アプリロックが有効な場合、受信ファイルはロック解除まで待機します。</string>
+    <string name="help_item_external_share">Android の共有や Open with を使って、他のアプリから PDF や画像を M24 PDF Scanner に渡せます。開いた PDF はリーダーに表示され、共有した PDF はインポート画面を開きます。共有またはこのアプリで開いた画像は画像から PDF へのフローを開きます。アプリロックが有効な場合、受信ファイルはロック解除まで待機します。</string>
     <string name="scan_item_subtitle">%1$s · %2$d ページ · %3$s</string>
     <string name="help_screen_title">使い方</string>
     <string name="help_section_contents">目次</string>

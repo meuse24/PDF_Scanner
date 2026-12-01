@@ -2,4 +2,8 @@
     <string name="reader_archive">アーカイブ</string>
     <string name="reader_mode">読書モード</string>
     <string name="reader_edit_copy">コピーを編集</string>
+    <string name="reader_pdf_title">PDF</string>
+    <string name="reader_link_unavailable">このリンクを開けるアプリがありません</string>
+    <string name="reader_clear_history">閲覧履歴を消去</string>
+    <string name="reader_history_cleared">閲覧履歴を消去しました</string>
 </resources>

@@ -83,6 +83,9 @@ fun AppNavigation(
     onThemeModeChange: (ThemeMode) -> Unit,
     pendingAppEntryAction: AppEntryAction? = null,
     onConsumeAppEntryAction: (AppEntryAction) -> Unit = {},
+    readerEnabled: Boolean,
+    onCloseExternalLaunch: () -> Unit,
+    onOfferAppEntryAction: (AppEntryAction) -> Unit,
     appLockManager: AppLockManager,
     folders: List<Folder>,
     archiveFilter: ArchiveFilter,
@@ -98,9 +101,10 @@ fun AppNavigation(
     val currentRoute = currentEntry?.destination?.route
     val canNavigateBack = navController.previousBackStackEntry != null
     val isHomeRoute = currentRoute == Screen.Ablage.route || currentRoute == null
-    val showNavigationRail = widthSizeClass != WindowWidthSizeClass.Compact
+    val isReaderRoute = currentRoute == Screen.Reader.route
+    val showNavigationRail = !isReaderRoute && widthSizeClass != WindowWidthSizeClass.Compact
     val isLandscapeCompact = showNavigationRail && heightSizeClass == WindowHeightSizeClass.Compact
-    val contentMaxWidth = when (widthSizeClass) {
+    val contentMaxWidth = when (if (isReaderRoute) WindowWidthSizeClass.Compact else widthSizeClass) {
         WindowWidthSizeClass.Compact -> null
         WindowWidthSizeClass.Medium -> 840.dp
         else -> 1040.dp
@@ -149,7 +153,15 @@ fun AppNavigation(
                 }
             }
 
-            is AppEntryAction.OpenPdf, null -> Unit
+            is AppEntryAction.OpenPdf -> {
+                closeDrawer()
+                navController.navigate(
+                    Screen.Reader.createRoute(pendingAppEntryAction.uri, closeOnBack = pendingAppEntryAction.closeOnBack)
+                )
+                onConsumeAppEntryAction(pendingAppEntryAction)
+            }
+
+            null -> Unit
         }
     }
 
@@ -207,11 +219,10 @@ fun AppNavigation(
 
     val appContent: @Composable () -> Unit = {
         Scaffold(
-            contentWindowInsets = WindowInsets.safeDrawing.only(
-                WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
-            ),
+            contentWindowInsets = if (isReaderRoute) WindowInsets(0, 0, 0, 0) else
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
             topBar = {
-                if (!(isLandscapeCompact && isSelectionMode && isHomeRoute)) {
+                if (!isReaderRoute && !(isLandscapeCompact && isSelectionMode && isHomeRoute)) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurface
@@ -293,8 +304,11 @@ fun AppNavigation(
                                 onSelectionModeChange = { isSelectionMode = it },
                                 isLandscapeCompact = isLandscapeCompact,
                                 onThemeModeChange = onThemeModeChange,
-                                pendingAppEntryAction = pendingAppEntryAction,
+                                pendingAppEntryAction = pendingAppEntryAction.takeIf { isHomeRoute },
                                 onConsumeAppEntryAction = onConsumeAppEntryAction,
+                                readerEnabled = readerEnabled,
+                                onCloseExternalLaunch = onCloseExternalLaunch,
+                                onOfferAppEntryAction = onOfferAppEntryAction,
                                 appLockManager = appLockManager
                             )
                         }

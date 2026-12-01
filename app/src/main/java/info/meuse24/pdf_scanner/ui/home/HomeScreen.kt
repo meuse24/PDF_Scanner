@@ -41,7 +41,10 @@ import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import info.meuse24.pdf_scanner.R
 import info.meuse24.pdf_scanner.domain.model.Document
@@ -119,8 +122,11 @@ fun HomeScreen(
         )
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.copiesToEdit.collect { navigation.onEditCopy(it) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.copiesToEdit.collect { navigation.onEditCopy(it) }
+        }
     }
 
     LaunchedEffect(viewModel) {

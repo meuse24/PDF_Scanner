@@ -98,7 +98,7 @@
     <string name="action_export_as_jpg">Exportar para pasta JPG</string>
     <string name="error_device_unsupported">Scanner não suportado neste dispositivo</string>
     <string name="share_pdf_title">Compartilhar PDF</string>
-    <string name="help_item_external_share">Você pode enviar ou abrir PDFs e imagens de outro app no M24 PDF Scanner usando o Compartilhar do Android ou Abrir com. PDFs abrem o diálogo normal de salvar importação; imagens compartilhadas ou abertas abrem o fluxo Imagens para PDF. Se o bloqueio do app estiver ativo, os arquivos recebidos aguardam até o desbloqueio.</string>
+    <string name="help_item_external_share">Você pode enviar ou abrir PDFs e imagens de outro app no M24 PDF Scanner usando o Compartilhar do Android ou Abrir com. Os PDFs abertos são exibidos no leitor e os PDFs compartilhados abrem a caixa de importação; imagens compartilhadas ou abertas abrem o fluxo Imagens para PDF. Se o bloqueio do app estiver ativo, os arquivos recebidos aguardam até o desbloqueio.</string>
     <string name="scan_item_subtitle">%1$s · %2$d p. · %3$s</string>
     <string name="help_screen_title">Instruções</string>
     <string name="help_section_contents">Conteúdo</string>

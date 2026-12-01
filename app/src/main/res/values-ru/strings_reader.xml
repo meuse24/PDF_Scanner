@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">Нет приложения для открытия этой ссылки</string>
     <string name="reader_clear_history">Очистить историю чтения</string>
     <string name="reader_history_cleared">История чтения очищена</string>
+    <string name="privacy_keyword_12">История чтения PDF</string>
+    <string name="privacy_point_12">Офлайн-ридер PDF хранит на этом устройстве цифровой отпечаток документа, последнюю позицию чтения и настройки просмотра. Это относится и к PDF, открытым из других приложений. Чтобы удалить историю, выберите «Очистить историю чтения» в меню ридера.</string>
 </resources>

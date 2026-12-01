@@ -14,6 +14,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import info.meuse24.pdf_scanner.ui.components.LocalAppSnackbarHostState
 import info.meuse24.pdf_scanner.ui.entry.AppEntryAction
+import info.meuse24.pdf_scanner.ui.entry.PendingAppEntryAction
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
@@ -32,39 +33,39 @@ internal fun HandleHomeAddActionEffect(
 
 @Composable
 internal fun HandleHomeAppEntryActionEffect(
-    pendingAppEntryAction: AppEntryAction?,
-    onConsume: (AppEntryAction) -> Unit,
+    pendingAppEntryAction: PendingAppEntryAction?,
+    onConsume: (PendingAppEntryAction) -> Unit,
     onLaunchScanner: () -> Unit,
     onLaunchImportImages: () -> Unit,
     onImportSharedPdf: (Uri, Boolean) -> Unit,
     onImportSharedImages: (List<Uri>) -> Unit
 ) {
     LaunchedEffect(pendingAppEntryAction) {
-        when (val action = pendingAppEntryAction) {
+        val pending = pendingAppEntryAction ?: return@LaunchedEffect
+        when (val action = pending.action) {
             // Home is the actual consumer for non-navigation app-entry actions.
             AppEntryAction.ScanNew -> {
-                onConsume(action)
+                onConsume(pending)
                 onLaunchScanner()
             }
 
             AppEntryAction.ImportImages -> {
-                onConsume(action)
+                onConsume(pending)
                 onLaunchImportImages()
             }
 
             is AppEntryAction.SharePdf -> {
-                onConsume(action)
+                onConsume(pending)
                 onImportSharedPdf(action.uri, action.editCopy)
             }
 
             is AppEntryAction.ShareImages -> {
-                onConsume(action)
+                onConsume(pending)
                 onImportSharedImages(action.uris)
             }
 
             is AppEntryAction.OpenPdf,
-            AppEntryAction.OpenTrash,
-            null -> Unit
+            AppEntryAction.OpenTrash -> Unit
         }
     }
 }

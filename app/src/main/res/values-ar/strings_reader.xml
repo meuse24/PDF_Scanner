@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
     <string name="reader_clear_history">محو سجل القراءة</string>
     <string name="reader_history_cleared">تم محو سجل القراءة</string>
+    <string name="privacy_keyword_12">سجل قراءة ملفات PDF</string>
+    <string name="privacy_point_12">يحفظ قارئ PDF دون اتصال بصمة المستند وآخر موضع للقراءة وإعدادات العرض محليًا على هذا الجهاز. ينطبق ذلك أيضًا على الملفات المفتوحة من تطبيقات أخرى. لإزالة السجل، اختر محو سجل القراءة من قائمة القارئ.</string>
 </resources>

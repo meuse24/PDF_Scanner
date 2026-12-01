@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">没有应用可以打开此链接</string>
     <string name="reader_clear_history">清除阅读记录</string>
     <string name="reader_history_cleared">阅读记录已清除</string>
+    <string name="privacy_keyword_12">PDF 阅读记录</string>
+    <string name="privacy_point_12">离线 PDF 阅读器会在此设备上保存文档指纹、上次阅读位置和视图设置。从其他应用打开的 PDF 也适用。要删除记录，请在阅读器菜单中选择“清除阅读记录”。</string>
 </resources>

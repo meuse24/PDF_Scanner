@@ -50,7 +50,7 @@ import info.meuse24.pdf_scanner.R
 import info.meuse24.pdf_scanner.domain.model.Document
 import info.meuse24.pdf_scanner.ui.components.ScanAction
 import info.meuse24.pdf_scanner.ui.components.PrintPageSizeWarningDialog
-import info.meuse24.pdf_scanner.ui.entry.AppEntryAction
+import info.meuse24.pdf_scanner.ui.entry.PendingAppEntryAction
 import info.meuse24.pdf_scanner.ui.home.components.HomeArchiveContent
 import info.meuse24.pdf_scanner.ui.home.components.HomeDocxOcrPromptDialog
 import info.meuse24.pdf_scanner.ui.home.components.HomeErrorDialog
@@ -74,8 +74,8 @@ fun HomeScreen(
     onAddActionTriggered: () -> Unit = {},
     onSelectionModeChange: (Boolean) -> Unit = {},
     isLandscapeCompact: Boolean = false,
-    pendingAppEntryAction: AppEntryAction? = null,
-    onConsumeAppEntryAction: (AppEntryAction) -> Unit = {},
+    pendingAppEntryAction: PendingAppEntryAction? = null,
+    onConsumeAppEntryAction: (PendingAppEntryAction) -> Unit = {},
     navigation: HomeNavigationCallbacks = HomeNavigationCallbacks(),
     viewModel: HomeViewModel = hiltViewModel()
 ) {

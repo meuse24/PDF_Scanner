@@ -88,9 +88,12 @@ object AppEntryActionCodec {
     }
 }
 
+// Each offer has its own identity, even when two intents decode to equal actions.
+class PendingAppEntryAction internal constructor(val action: AppEntryAction)
+
 class AppEntryActionViewModel : ViewModel() {
-    private val _pendingActions = MutableStateFlow<List<AppEntryAction>>(emptyList())
-    val pendingActions: StateFlow<List<AppEntryAction>> = _pendingActions.asStateFlow()
+    private val _pendingActions = MutableStateFlow<List<PendingAppEntryAction>>(emptyList())
+    val pendingActions: StateFlow<List<PendingAppEntryAction>> = _pendingActions.asStateFlow()
 
     fun offerIntent(context: Context, intent: Intent?, launchedActivity: Boolean = false) {
         val action = AppEntryActionCodec.fromIntent(context, intent) ?: return
@@ -98,17 +101,13 @@ class AppEntryActionViewModel : ViewModel() {
     }
 
     fun offer(action: AppEntryAction) {
-        _pendingActions.update { current -> current + action }
+        val pending = PendingAppEntryAction(action)
+        _pendingActions.update { current -> current + pending }
     }
 
-    fun consume(action: AppEntryAction) {
+    fun consume(pending: PendingAppEntryAction) {
         _pendingActions.update { current ->
-            val index = current.indexOf(action)
-            if (index < 0) {
-                current
-            } else {
-                current.toMutableList().apply { removeAt(index) }
-            }
+            if (current.firstOrNull() === pending) current.drop(1) else current
         }
     }
 }

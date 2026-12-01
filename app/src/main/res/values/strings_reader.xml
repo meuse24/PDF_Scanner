@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">No app can open this link</string>
     <string name="reader_clear_history">Clear reading history</string>
     <string name="reader_history_cleared">Reading history cleared</string>
+    <string name="privacy_keyword_12">PDF reading history</string>
+    <string name="privacy_point_12">The offline PDF reader stores a document fingerprint, your last reading position, and view settings locally on this device. This also applies to PDFs opened from other apps. To remove the history, choose Clear reading history in the reader menu.</string>
 </resources>

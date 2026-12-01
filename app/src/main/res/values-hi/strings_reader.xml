@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">कोई ऐप यह लिंक नहीं खोल सकता</string>
     <string name="reader_clear_history">पढ़ने का इतिहास मिटाएँ</string>
     <string name="reader_history_cleared">पढ़ने का इतिहास मिटा दिया गया</string>
+    <string name="privacy_keyword_12">PDF पढ़ने का इतिहास</string>
+    <string name="privacy_point_12">ऑफ़लाइन PDF रीडर इस डिवाइस पर दस्तावेज़ की डिजिटल पहचान, पढ़ने की अंतिम स्थिति और दृश्य सेटिंग स्थानीय रूप से सहेजता है। यह दूसरे ऐप से खोले गए PDF पर भी लागू होता है। इतिहास हटाने के लिए रीडर के मेनू में पढ़ने का इतिहास मिटाएँ चुनें।</string>
 </resources>

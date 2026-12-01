@@ -68,6 +68,7 @@ import info.meuse24.pdf_scanner.domain.model.Folder
 import info.meuse24.pdf_scanner.domain.model.LocalSyncState
 import info.meuse24.pdf_scanner.ui.components.LocalAppSnackbarHostState
 import info.meuse24.pdf_scanner.ui.entry.AppEntryAction
+import info.meuse24.pdf_scanner.ui.entry.PendingAppEntryAction
 import info.meuse24.pdf_scanner.ui.home.ArchiveFilter
 import info.meuse24.pdf_scanner.ui.sync.LocalSyncStatusViewModel
 import info.meuse24.pdf_scanner.domain.model.ThemeMode
@@ -81,8 +82,8 @@ fun AppNavigation(
     widthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     heightSizeClass: WindowHeightSizeClass = WindowHeightSizeClass.Medium,
     onThemeModeChange: (ThemeMode) -> Unit,
-    pendingAppEntryAction: AppEntryAction? = null,
-    onConsumeAppEntryAction: (AppEntryAction) -> Unit = {},
+    pendingAppEntryAction: PendingAppEntryAction? = null,
+    onConsumeAppEntryAction: (PendingAppEntryAction) -> Unit = {},
     readerEnabled: Boolean,
     onCloseExternalLaunch: () -> Unit,
     onOfferAppEntryAction: (AppEntryAction) -> Unit,
@@ -128,7 +129,8 @@ fun AppNavigation(
     fun openDrawer() = scope.launch { drawerState.open() }
 
     LaunchedEffect(pendingAppEntryAction, currentRoute) {
-        when (pendingAppEntryAction) {
+        val pending = pendingAppEntryAction ?: return@LaunchedEffect
+        when (val action = pending.action) {
             AppEntryAction.OpenTrash -> {
                 if (currentRoute != Screen.Trash.route) {
                     navController.navigate(Screen.Trash.route) {
@@ -136,7 +138,7 @@ fun AppNavigation(
                         launchSingleTop = true
                     }
                 }
-                onConsumeAppEntryAction(pendingAppEntryAction)
+                onConsumeAppEntryAction(pending)
             }
 
             AppEntryAction.ImportImages,
@@ -145,7 +147,7 @@ fun AppNavigation(
             is AppEntryAction.SharePdf -> {
                 // HomeScreen consumes these actions after it opens the corresponding
                 // dialog/launcher flow. AppNavigation only makes sure the archive is visible.
-                if (shouldNavigatePendingHomeActionToArchive(pendingAppEntryAction, currentRoute)) {
+                if (shouldNavigatePendingHomeActionToArchive(action, currentRoute)) {
                     navController.navigate(Screen.Ablage.route) {
                         popUpTo(Screen.Ablage.route) { inclusive = true }
                         launchSingleTop = true
@@ -156,12 +158,10 @@ fun AppNavigation(
             is AppEntryAction.OpenPdf -> {
                 closeDrawer()
                 navController.navigate(
-                    Screen.Reader.createRoute(pendingAppEntryAction.uri, closeOnBack = pendingAppEntryAction.closeOnBack)
+                    Screen.Reader.createRoute(action.uri, closeOnBack = action.closeOnBack)
                 )
-                onConsumeAppEntryAction(pendingAppEntryAction)
+                onConsumeAppEntryAction(pending)
             }
-
-            null -> Unit
         }
     }
 

@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">Nenhum aplicativo pode abrir este link</string>
     <string name="reader_clear_history">Limpar histórico de leitura</string>
     <string name="reader_history_cleared">Histórico de leitura limpo</string>
+    <string name="privacy_keyword_12">Histórico de leitura de PDF</string>
+    <string name="privacy_point_12">O leitor de PDF offline guarda neste dispositivo uma impressão digital do documento, a última posição de leitura e as configurações de visualização. Isso também se aplica a PDFs abertos em outros aplicativos. Para apagar o histórico, escolha Limpar histórico de leitura no menu do leitor.</string>
 </resources>

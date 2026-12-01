@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">Keine App kann diesen Link öffnen</string>
     <string name="reader_clear_history">Leseverlauf löschen</string>
     <string name="reader_history_cleared">Leseverlauf gelöscht</string>
+    <string name="privacy_keyword_12">PDF-Leseverlauf</string>
+    <string name="privacy_point_12">Der Offline-PDF-Reader speichert einen Dokumentfingerabdruck, die letzte Leseposition und die Ansichtseinstellungen lokal auf diesem Gerät. Das gilt auch für PDFs aus anderen Apps. Wähle im Reader-Menü Leseverlauf löschen, um den Verlauf zu entfernen.</string>
 </resources>

@@ -7,6 +7,8 @@ import android.content.Intent
 import android.net.Uri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.doReturn
@@ -169,8 +171,27 @@ class AppEntryActionCodecTest {
 
         assertEquals(
             listOf(AppEntryAction.OpenPdf(uri, closeOnBack = true), AppEntryAction.OpenPdf(uri)),
-            viewModel.pendingActions.value
+            viewModel.pendingActions.value.map { it.action }
         )
+    }
+
+    @Test
+    fun `identical queued actions advance separately without consuming a later entry`() {
+        val viewModel = AppEntryActionViewModel()
+        val openPdf = AppEntryAction.OpenPdf(mockUri("external.pdf"))
+        viewModel.offer(openPdf)
+        viewModel.offer(openPdf.copy())
+        viewModel.offer(AppEntryAction.OpenTrash)
+        val (first, second, later) = viewModel.pendingActions.value
+
+        assertEquals(first.action, second.action)
+        assertNotSame(first, second)
+        viewModel.consume(first)
+        assertSame(second, viewModel.pendingActions.value.first())
+        viewModel.consume(first)
+        assertSame(second, viewModel.pendingActions.value.first())
+        viewModel.consume(second)
+        assertEquals(listOf(later), viewModel.pendingActions.value)
     }
 
     private fun mockSendIntent(type: String?): Intent = mock(Intent::class.java).also { intent ->

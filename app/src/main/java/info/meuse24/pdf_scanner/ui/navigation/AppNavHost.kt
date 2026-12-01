@@ -27,6 +27,7 @@ import info.meuse24.pdf_scanner.ui.annotate.AnnotateScreen
 import info.meuse24.pdf_scanner.ui.append.AppendScreen
 import info.meuse24.pdf_scanner.ui.businesscard.BusinessCardScreen
 import info.meuse24.pdf_scanner.ui.entry.AppEntryAction
+import info.meuse24.pdf_scanner.ui.entry.PendingAppEntryAction
 import info.meuse24.pdf_scanner.ui.documentaction.CompressPdfScreen
 import info.meuse24.pdf_scanner.ui.documentaction.ConvertToGrayscaleScreen
 import info.meuse24.pdf_scanner.ui.documentaction.PdfMetadataScreen
@@ -82,8 +83,8 @@ internal fun AppNavigationHost(
     onSelectionModeChange: (Boolean) -> Unit,
     isLandscapeCompact: Boolean,
     onThemeModeChange: (ThemeMode) -> Unit,
-    pendingAppEntryAction: AppEntryAction?,
-    onConsumeAppEntryAction: (AppEntryAction) -> Unit,
+    pendingAppEntryAction: PendingAppEntryAction?,
+    onConsumeAppEntryAction: (PendingAppEntryAction) -> Unit,
     readerEnabled: Boolean,
     onCloseExternalLaunch: () -> Unit,
     onOfferAppEntryAction: (AppEntryAction) -> Unit,
@@ -153,8 +154,8 @@ private fun NavGraphBuilder.homeNavGraph(
     onAddActionTriggered: () -> Unit,
     onSelectionModeChange: (Boolean) -> Unit,
     isLandscapeCompact: State<Boolean>,
-    pendingAppEntryAction: State<AppEntryAction?>,
-    onConsumeAppEntryAction: (AppEntryAction) -> Unit
+    pendingAppEntryAction: State<PendingAppEntryAction?>,
+    onConsumeAppEntryAction: (PendingAppEntryAction) -> Unit
 ) {
     composable(Screen.Ablage.route) {
         HomeScreen(

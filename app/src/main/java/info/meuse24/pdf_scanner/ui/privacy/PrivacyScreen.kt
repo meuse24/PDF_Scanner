@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -54,6 +55,7 @@ fun PrivacyScreen() {
         Triple(Icons.Default.Translate,    stringResource(R.string.privacy_keyword_9), stringResource(R.string.privacy_point_9)),
         Triple(Icons.Default.Wifi,         stringResource(R.string.privacy_keyword_10), stringResource(R.string.privacy_point_10)),
         Triple(Icons.Default.ContentCopy, stringResource(R.string.privacy_keyword_11), stringResource(R.string.privacy_point_ai_chatbot)),
+        Triple(Icons.AutoMirrored.Filled.LibraryBooks, stringResource(R.string.privacy_keyword_12), stringResource(R.string.privacy_point_12)),
     )
 
     LazyColumn(

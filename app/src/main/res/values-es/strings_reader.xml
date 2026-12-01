@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">Ninguna aplicación puede abrir este enlace</string>
     <string name="reader_clear_history">Borrar historial de lectura</string>
     <string name="reader_history_cleared">Historial de lectura borrado</string>
+    <string name="privacy_keyword_12">Historial de lectura de PDF</string>
+    <string name="privacy_point_12">El lector de PDF sin conexión guarda en este dispositivo una huella digital del documento, la última posición de lectura y los ajustes de vista. Esto también se aplica a los PDF abiertos desde otras aplicaciones. Para eliminar el historial, elige Borrar historial de lectura en el menú del lector.</string>
 </resources>

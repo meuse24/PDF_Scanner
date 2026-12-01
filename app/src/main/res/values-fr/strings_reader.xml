@@ -6,4 +6,6 @@
     <string name="reader_link_unavailable">Aucune application ne peut ouvrir ce lien</string>
     <string name="reader_clear_history">Effacer l’historique de lecture</string>
     <string name="reader_history_cleared">Historique de lecture effacé</string>
+    <string name="privacy_keyword_12">Historique de lecture des PDF</string>
+    <string name="privacy_point_12">Le lecteur PDF hors ligne enregistre sur cet appareil une empreinte du document, la dernière position de lecture et les paramètres d’affichage. Cela concerne aussi les PDF ouverts depuis d’autres applications. Pour supprimer l’historique, choisissez Effacer l’historique de lecture dans le menu du lecteur.</string>
 </resources>

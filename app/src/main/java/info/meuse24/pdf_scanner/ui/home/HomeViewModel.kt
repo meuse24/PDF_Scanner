@@ -4,7 +4,6 @@ package info.meuse24.pdf_scanner.ui.home
 
 import android.app.Activity
 import android.net.Uri
-import info.meuse24.pdf_scanner.domain.usecase.DuplicatePdfException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -285,28 +284,21 @@ class HomeViewModel @Inject constructor(
     private val editCopies = MutableSharedFlow<Long>(extraBufferCapacity = 1)
     val copiesToEdit = editCopies.asSharedFlow()
 
-    data class DuplicateImport(val uri: Uri, val filename: String, val existingName: String)
+    val duplicateImport = importCoordinator.duplicateImport
 
-    private val _duplicateImport = MutableStateFlow<DuplicateImport?>(null)
-    val duplicateImport = _duplicateImport.asStateFlow()
+    fun resolveDuplicate(importAnyway: Boolean) = importCoordinator.resolveDuplicate(importAnyway)
 
-    fun resolveDuplicate(importAnyway: Boolean) {
-        val pending = _duplicateImport.value ?: return
-        _duplicateImport.value = null
-        if (importAnyway) importFile(pending.uri, pending.filename, allowDuplicate = true)
-    }
-
-    fun importFile(pdfUri: Uri, filename: String, editCopy: Boolean = false, allowDuplicate: Boolean = false) {
+    fun importFile(pdfUri: Uri, filename: String, editCopy: Boolean = false) {
         if (_editLoading.value) return
         _editLoading.value = true
         viewModelScope.launch(dispatcherProvider.io) {
             try {
-                val document = importCoordinator.importFile(pdfUri, filename, checkDuplicates = !editCopy && !allowDuplicate)
+                val document = importCoordinator.importFile(pdfUri, filename, editCopy) ?: return@launch
                 assignToCurrentFolder(document.id)
                 requestScrollToAddedDocument(document.id)
                 if (editCopy) editCopies.tryEmit(document.id) else maybeRequestPlayReview()
-            } catch (duplicate: DuplicatePdfException) {
-                _duplicateImport.value = DuplicateImport(pdfUri, filename, duplicate.existingName)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
             } catch (exception: Exception) {
                 _error.value = exception.message ?: resourceProvider.getString(R.string.error_save_failed)
             } finally {

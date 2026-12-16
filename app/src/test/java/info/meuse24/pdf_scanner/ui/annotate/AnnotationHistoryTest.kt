@@ -14,6 +14,44 @@ class AnnotationHistoryTest {
     private val empty = AnnotationElementState(emptyList(), emptyList(), emptyList(), emptyList())
 
     @Test
+    fun sessionCommitsOncePerDragAndPreservesRedoOnNoOp() {
+        val session = AnnotationSession(0, AnnotationHistory())
+        session.addNote(note)
+        val initial = session.state
+        val target = checkNotNull(session.selection)
+        session.preview(moveSelectionBy(target, -.1f, 0f, initial), target)
+        session.preview(moveSelectionBy(target, -.2f, 0f, initial), target)
+        session.finishGesture(initial)
+        val moved = session.state
+        session.restore(redo = false)
+        assertEquals(initial, session.state)
+        session.select(target)
+        session.color(note.color)
+        assertTrue(session.canRedo)
+        session.restore(redo = true)
+        assertEquals(moved, session.state)
+        session.select(target)
+        session.duplicate()
+        session.delete()
+        assertEquals(moved, session.state)
+        session.restore(redo = false)
+        assertEquals(2, session.state.comments.size)
+        session.clearAll()
+        assertEquals(empty, session.state)
+        session.restore(redo = false)
+        assertEquals(2, session.state.comments.size)
+    }
+
+    @Test
+    fun savedElementsRestoreMixedTypesAndEmptyLists() {
+        val arrow = AnnotationStroke(listOf(.1f to .2f, .8f to .6f), 0, kind = StrokeKind.ARROW)
+        val state = empty.copy(strokes = listOf(arrow), comments = listOf(note))
+        val scope = androidx.compose.runtime.saveable.SaverScope { true }
+        val saved = with(elementSaver) { scope.save(state) }
+        assertEquals(state, elementSaver.restore(checkNotNull(saved)))
+    }
+
+    @Test
     fun duplicateKeepsStyleAndMovesAwayFromPageEdge() {
         val state = empty.copy(comments = listOf(note))
         val (next, selection) = state.duplicate(AnnotationSelection(AnnotationHistoryKind.COMMENT, 0))

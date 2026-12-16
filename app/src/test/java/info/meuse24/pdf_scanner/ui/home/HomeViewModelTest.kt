@@ -1,6 +1,7 @@
 package info.meuse24.pdf_scanner.ui.home
 
 import android.net.Uri
+import info.meuse24.pdf_scanner.domain.gateway.DocumentFileStore
 import info.meuse24.pdf_scanner.R
 import info.meuse24.pdf_scanner.data.local.ScanRecord
 import info.meuse24.pdf_scanner.data.mapper.toEntity
@@ -245,14 +246,31 @@ class HomeViewModelTest {
         assertNull(viewModel.messageUiState.value.success)
     }
 
-    @Test
-    fun `duplicate import can be cancelled or explicitly retried`() = runTest(testDispatcher) {
-        val uri = mock(Uri::class.java)
-        val copy = Document(42L, "Copy", "copy.pdf", 0L, 1, 120L)
-        `when`(importFileUseCase(uri, "Copy", true)).thenAnswer {
-            throw info.meuse24.pdf_scanner.domain.usecase.DuplicatePdfException("Original")
+    private suspend fun preparePdfImport(
+        uri: Uri,
+        filename: String,
+        duplicate: Boolean = false
+    ): DocumentFileStore {
+        val files = mock(DocumentFileStore::class.java)
+        val pdf = mock(info.meuse24.pdf_scanner.util.PdfEditor::class.java)
+        val target = File(tmpFolder.root, "$filename.pdf")
+        `when`(files.savePdf(uri, filename)).thenAnswer { target.apply { writeText("pdf") } }
+        `when`(pdf.getPageCount(target)).thenReturn(1)
+        if (duplicate) {
+            val original = tmpFolder.newFile("Original.pdf").apply { writeText("pdf") }
+            val record = Document(1, "Original", original.absolutePath, 0, 1, original.length())
+            `when`(repository.getAllScansForList()).thenReturn(flowOf(listOf(record)))
         }
-        `when`(importFileUseCase(uri, "Copy", false)).thenReturn(copy)
+        val fallback = Document(23, filename, target.absolutePath, 0, 1, 3)
+        `when`(repository.saveScan(org.mockito.ArgumentMatchers.any<Document>() ?: fallback)).thenReturn(23L)
+        importFileUseCase = ImportFileUseCase(files, pdf, repository, resourceProvider)
+        return files
+    }
+
+    @Test
+    fun `duplicate import waits for confirmation without rereading the source`() = runTest(testDispatcher) {
+        val uri = mock(Uri::class.java)
+        val files = preparePdfImport(uri, "Copy", duplicate = true)
         val viewModel = buildViewModel()
         viewModel.importFile(uri, "Copy")
         advanceUntilIdle()
@@ -260,6 +278,7 @@ class HomeViewModelTest {
         viewModel.resolveDuplicate(false)
         advanceUntilIdle()
         assertNull(viewModel.duplicateImport.value)
+        assertFalse(File(tmpFolder.root, "Copy.pdf").exists())
         assertNull(viewModel.addedDocumentScrollRequest.value)
 
         viewModel.importFile(uri, "Copy")
@@ -267,22 +286,16 @@ class HomeViewModelTest {
         viewModel.resolveDuplicate(true)
         advanceUntilIdle()
         assertNull(viewModel.duplicateImport.value)
-        assertEquals(42L, viewModel.addedDocumentScrollRequest.value?.documentId)
+        verify(files, org.mockito.Mockito.times(2)).savePdf(uri, "Copy")
+        assertEquals(23L, viewModel.addedDocumentScrollRequest.value?.documentId)
+        assertTrue(File(tmpFolder.root, "Copy.pdf").exists())
         assertNull(viewModel.messageUiState.value.error)
     }
 
     @Test
     fun `importFile requests one scroll to the added document`() = runTest(testDispatcher) {
         val uri = mock(Uri::class.java)
-        val importedDocument = Document(
-            id = 23L,
-            filename = "New document",
-            filepath = File(tmpFolder.root, "new-document.pdf").absolutePath,
-            timestamp = 100L,
-            pageCount = 1,
-            fileSize = 10L
-        )
-        `when`(importFileUseCase(uri, "New document", checkDuplicates = true)).thenReturn(importedDocument)
+        preparePdfImport(uri, "New document")
         val viewModel = buildViewModel()
 
         viewModel.importFile(uri, "New document")

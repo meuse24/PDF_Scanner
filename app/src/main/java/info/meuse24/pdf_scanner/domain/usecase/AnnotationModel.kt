@@ -6,6 +6,8 @@ const val DEFAULT_ANNOTATION_STROKE_WIDTH_FRACTION = 0.025f
 
 enum class AnnotationShapeStyle { FILLED, FRAME }
 
+sealed interface AnnotationShape
+
 enum class StrokeKind { MARKER, LINE, ARROW }
 
 data class AnnotationStroke(
@@ -14,7 +16,7 @@ data class AnnotationStroke(
     val strokeWidthFraction: Float = DEFAULT_ANNOTATION_STROKE_WIDTH_FRACTION,
     val color: Int = DEFAULT_ANNOTATION_COLOR_ARGB,
     val kind: StrokeKind = StrokeKind.MARKER
-) {
+) : AnnotationShape {
     val isSegment get() = kind != StrokeKind.MARKER && points.size == 2
 
     // Build the head in display units so page aspect and rotation do not distort it.
@@ -43,7 +45,7 @@ data class AnnotationRect(
     // Rect defaults stay filled because text-snap currently materializes area highlights as rectangles.
     val style: AnnotationShapeStyle = AnnotationShapeStyle.FILLED,
     val strokeWidthFraction: Float = DEFAULT_ANNOTATION_STROKE_WIDTH_FRACTION
-)
+) : AnnotationShape
 
 data class AnnotationOval(
     val left: Float,
@@ -54,7 +56,7 @@ data class AnnotationOval(
     val color: Int = DEFAULT_ANNOTATION_COLOR_ARGB,
     val style: AnnotationShapeStyle = AnnotationShapeStyle.FRAME,
     val strokeWidthFraction: Float = DEFAULT_ANNOTATION_STROKE_WIDTH_FRACTION
-)
+) : AnnotationShape
 
 data class AnnotationTextStyle(
     val bold: Boolean = false,

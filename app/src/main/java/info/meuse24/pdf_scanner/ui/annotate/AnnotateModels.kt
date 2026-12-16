@@ -3,6 +3,7 @@ package info.meuse24.pdf_scanner.ui.annotate
 import androidx.compose.runtime.saveable.listSaver
 import info.meuse24.pdf_scanner.R
 import info.meuse24.pdf_scanner.domain.usecase.StrokeKind
+import info.meuse24.pdf_scanner.domain.usecase.AnnotationShape
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationOval
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationRect
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationShapeStyle
@@ -252,7 +253,7 @@ internal val annotationSelectionSaver = listSaver<AnnotationSelection?, String>(
     }
 )
 
-internal fun AnnotationShapeDraft.toPreviewShape(color: Int, widthFraction: Float): Any? {
+internal fun AnnotationShapeDraft.toPreviewShape(color: Int, widthFraction: Float): AnnotationShape? {
     if (tool == AnnotateTool.LINE || tool == AnnotateTool.ARROW) {
         if (kotlin.math.hypot(start.first - end.first, start.second - end.second) < .01f) return null
         return AnnotationStroke(listOf(start, end), pageIndex, widthFraction, color.toOpaqueColor(),

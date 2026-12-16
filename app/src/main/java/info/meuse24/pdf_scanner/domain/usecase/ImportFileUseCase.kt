@@ -12,8 +12,6 @@ import java.io.IOException
 import java.io.File
 import javax.inject.Inject
 
-class DuplicatePdfException(val existingName: String) : Exception()
-
 class ImportFileUseCase @Inject constructor(
     private val fileUtil: DocumentFileStore,
     private val pdfEditor: PdfSecurityOps,
@@ -36,13 +34,24 @@ class ImportFileUseCase @Inject constructor(
         }
     }
 
-    suspend operator fun invoke(pdfUri: Any, filename: String, checkDuplicates: Boolean = false): Document {
+    // Automated imports and explicit editing copies never require a user decision.
+    suspend operator fun invoke(pdfUri: Any, filename: String): Document =
+        checkNotNull(importFile(pdfUri, filename, null))
+
+    suspend fun importFile(
+        pdfUri: Any,
+        filename: String,
+        confirmDuplicate: (suspend (String) -> Boolean)?
+    ): Document? {
         val savedFile = fileUtil.savePdf(pdfUri, filename)
         val thumbnailFile = File(savedFile.parentFile, "${savedFile.nameWithoutExtension}.jpg")
 
+        var committed = false
+        var attemptedThumbnail = false
         try {
-            if (checkDuplicates) {
-                findDuplicate(savedFile)?.let { throw DuplicatePdfException(it.filename) }
+            if (confirmDuplicate != null) {
+                val duplicate = findDuplicate(savedFile)
+                if (duplicate != null && !confirmDuplicate(duplicate.filename)) return null
             }
             val isEncrypted = try {
                 pdfEditor.isPdfEncrypted(savedFile)
@@ -54,10 +63,11 @@ class ImportFileUseCase @Inject constructor(
                 throw IllegalStateException(resourceProvider.getString(StringResource.ErrorPdfInvalid))
             }
 
-            val thumbnailPath = if (pageCount > 0 && pdfRenderingOps.generateThumbnail(savedFile, thumbnailFile)) {
+            attemptedThumbnail = pageCount > 0
+            val thumbnailPath = if (attemptedThumbnail && pdfRenderingOps.generateThumbnail(savedFile, thumbnailFile)) {
                 thumbnailFile.absolutePath
             } else {
-                thumbnailFile.delete()
+                if (attemptedThumbnail) thumbnailFile.delete()
                 null
             }
 
@@ -74,11 +84,13 @@ class ImportFileUseCase @Inject constructor(
                 tags = null
             )
             val id = repository.saveScan(record)
+            committed = true
             return record.copy(id = id)
-        } catch (e: Exception) {
-            savedFile.delete()
-            thumbnailFile.delete()
-            throw e
+        } finally {
+            if (!committed) {
+                savedFile.delete()
+                if (attemptedThumbnail) thumbnailFile.delete()
+            }
         }
     }
 }

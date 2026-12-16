@@ -81,6 +81,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val archiveUiState by viewModel.archiveUiState.collectAsStateWithLifecycle()
+    val duplicateImport by viewModel.duplicateImport.collectAsStateWithLifecycle()
     val operationUiState by viewModel.operationUiState.collectAsStateWithLifecycle()
     val messageUiState by viewModel.messageUiState.collectAsStateWithLifecycle()
     val hashUiState by viewModel.hashUiState.collectAsStateWithLifecycle()
@@ -517,6 +518,7 @@ fun HomeScreen(
     )
 
     HomeImportOverlays(
+        duplicateImport = duplicateImport,
         showAddSheet = showAddSheet,
         onShowAddSheetChange = { showAddSheet = it },
         showSaveDialog = showSaveDialog,
@@ -558,7 +560,7 @@ fun HomeScreen(
 
     if (operationUiState.aiPromptLoading) {
         HomeLoadingDialog(statusText = stringResource(R.string.ocr_ai_prompt_preparing))
-    } else if (operationUiState.editLoading) {
+    } else if (operationUiState.editLoading && duplicateImport == null) {
         HomeLoadingDialog()
     }
 

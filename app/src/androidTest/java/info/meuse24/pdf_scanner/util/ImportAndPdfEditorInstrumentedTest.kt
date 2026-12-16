@@ -20,7 +20,6 @@ import info.meuse24.pdf_scanner.data.local.AppDatabase
 import info.meuse24.pdf_scanner.data.local.ScanDao
 import info.meuse24.pdf_scanner.domain.model.Document
 import info.meuse24.pdf_scanner.data.repository.ScanRepository
-import info.meuse24.pdf_scanner.domain.usecase.DuplicatePdfException
 import info.meuse24.pdf_scanner.domain.usecase.StrokeKind
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationOval
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationRect
@@ -126,12 +125,15 @@ class ImportAndPdfEditorInstrumentedTest {
         val source = createPdf(File(scansDir, "androidtest_original.pdf"), listOf(TestPage(400f, 600f)))
         val uri = fileProviderUri(source)
         val import = createImportFileUseCase()
-        val first = import(uri, "androidtest_first", checkDuplicates = true)
-        val error = runCatching { import(uri, "androidtest_second", checkDuplicates = true) }.exceptionOrNull()
-        assertEquals(first.filename, (error as DuplicatePdfException).existingName)
+        val first = import(uri, "androidtest_first")
+        val declined = import.importFile(uri, "androidtest_second") { existing ->
+            assertEquals(first.filename, existing)
+            false
+        }
+        assertTrue(declined == null)
         assertFalse(File(scansDir, "androidtest_second.pdf").exists())
         assertEquals(1, scanDao.getAllScans().first().size)
-        import(uri, "androidtest_second")
+        import.importFile(uri, "androidtest_second") { true }
         assertEquals(2, scanDao.getAllScans().first().size)
     }
 

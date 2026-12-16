@@ -6,7 +6,6 @@ import android.content.res.Resources
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -25,6 +24,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun HomeImportOverlays(
+    duplicateImport: HomeImportCoordinator.DuplicateImport?,
     showAddSheet: Boolean,
     onShowAddSheetChange: (Boolean) -> Unit,
     showSaveDialog: Boolean,
@@ -57,7 +57,7 @@ internal fun HomeImportOverlays(
     val ocrCopiedMessage = stringResource(R.string.ocr_copied)
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    viewModel.duplicateImport.collectAsStateWithLifecycle().value?.let { duplicate ->
+    duplicateImport?.let { duplicate ->
         AlertDialog(
             onDismissRequest = { viewModel.resolveDuplicate(false) },
             title = { Text(stringResource(R.string.import_duplicate_title)) },

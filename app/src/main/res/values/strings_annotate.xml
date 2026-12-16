@@ -12,7 +12,7 @@
     <string name="action_annotate_pdf">Annotate PDF</string>
     <string name="annotate_screen_title">Annotate PDF</string>
     <string name="annotate_description">Add marks, shapes, and notes to this PDF</string>
-    <string name="annotate_details">Tap a shape. Drag a blue corner to resize it or drag the middle to move it.\n\nUse the annotation tools to add freehand marks, rectangles, ovals, and text notes. Existing annotations can be selected, moved, recolored, resized, edited, or deleted before saving. Searchable PDFs also offer Snap to align freehand marks to detected text lines. In edit mode, use two fingers to zoom and move the page; Zoom mode remains available as an alternative. The result is saved as a new annotated PDF copy.\n\nDrag to draw a line or arrow. Move the blue endpoints to adjust it. Choose Date stamp and tap the page to insert today’s date as editable text. Resize text using the corners and format it with Aa. Select an object to duplicate it. For text, open ⋮. Use ⋮ → Redo to restore an undone change on this page.</string>
+    <string name="annotate_details">Choose a tool, then tap or drag on the page. Use two fingers to zoom or pan. On searchable PDFs, Snap aligns marks with text lines.\n\nTap an object to select it. Drag the middle to move it, a blue corner to resize a shape or text, or either endpoint to adjust a line or arrow. Date stamp adds today’s date as editable text. Use Aa for bold, italic and underline.\n\nTap the copy icon to duplicate a selection. For text, use ⋮ → Duplicate. Clear the selection with × to change pages. Undo and ⋮ → Redo work on the current page.\n\nTap ✓ to save a new PDF. The original stays unchanged. Saved marks become part of the page and can no longer be edited individually.</string>
     <string name="annotate_apply">Save annotations</string>
     <string name="annotate_mode_mark">Mark.</string>
     <string name="annotate_mode_write">Write</string>
@@ -59,5 +59,5 @@
     <string name="annotate_page_next_short">Next</string>
     <string name="annotate_no_items">Add at least one annotation first</string>
     <string name="annotate_error">Error adding annotations</string>
-    <string name="help_item_annotate_pdf">Choose Annotate PDF to review a document with freehand marks, rectangles, ovals, and text notes. Tap an existing annotation to select, move, recolor, resize, edit, or delete it before saving. Searchable PDFs also offer Snap for text-aligned marking. In edit mode, use two fingers to zoom and move the page; Zoom mode remains available as an alternative.\n\nDrag to draw a line or arrow. Move the blue endpoints to adjust it. Choose Date stamp and tap the page to insert today’s date as editable text. Resize text using the corners and format it with Aa. Select an object to duplicate it. For text, open ⋮. Use ⋮ → Redo to restore an undone change on this page.</string>
+    <string name="help_item_annotate_pdf">@string/annotate_details</string>
 </resources>

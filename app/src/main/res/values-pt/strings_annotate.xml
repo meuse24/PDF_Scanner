@@ -12,7 +12,7 @@
     <string name="action_annotate_pdf">Anotar PDF</string>
     <string name="annotate_screen_title">Anotar PDF</string>
     <string name="annotate_description">Adicione marcas, formas e notas a este PDF</string>
-    <string name="annotate_details">Toque na forma. Arraste um canto azul para redimensionar ou o centro para mover.\n\nUse as ferramentas de anotação para adicionar marcas à mão livre, retângulos, ovais e notas de texto. Antes de guardar, pode selecionar anotações existentes para as mover, mudar a cor, ajustar o tamanho, editar ou apagar. Os PDFs pesquisáveis também oferecem Encaixe para alinhar as marcas ao texto detetado. O modo Zoom ajuda na colocação precisa. O resultado é guardado como uma nova cópia anotada.\n\nArraste para desenhar uma linha ou seta e ajuste as pontas azuis. Escolha Carimbo de data e toque na página para inserir a data de hoje como texto editável. Ajuste o tamanho pelos cantos e o estilo em Aa. Selecione um objeto para duplicá-lo. Para texto, abra ⋮. Use ⋮ → Refazer para restaurar uma alteração desfeita nesta página.</string>
+    <string name="annotate_details">Escolha uma ferramenta e toque ou arraste na página. Use dois dedos para ampliar ou mover a página. Em PDFs pesquisáveis, Snap alinha as marcações ao texto.\n\nToque em um objeto e arraste pelo centro para movê-lo. Arraste um canto azul para redimensionar formas ou texto e as pontas para ajustar linhas e setas. O carimbo de data insere a data de hoje como texto editável. Em Aa, combine negrito, itálico e sublinhado.\n\nToque no ícone de cópia para duplicar. Para texto, use ⋮ → Duplicar. Toque em × para desmarcar e mudar de página. Desfazer e ⋮ → Refazer afetam a página atual.\n\nToque em ✓ para salvar uma cópia. O original fica intacto. As anotações passam a fazer parte da página e não podem mais ser editadas separadamente.</string>
     <string name="annotate_apply">Guardar anotações</string>
     <string name="annotate_mode_mark">Marcar</string>
     <string name="annotate_mode_write">Escrever</string>
@@ -59,5 +59,5 @@
     <string name="annotate_page_next_short">Seguinte</string>
     <string name="annotate_no_items">Adicione primeiro pelo menos uma anotação</string>
     <string name="annotate_error">Erro ao adicionar anotações</string>
-    <string name="help_item_annotate_pdf">Escolha Anotar PDF para rever um documento com marcas à mão livre, retângulos, ovais e notas de texto. Toque numa anotação existente para a selecionar, mover, mudar a cor, ajustar o tamanho, editar ou apagar antes de guardar. Os PDFs pesquisáveis também oferecem Encaixe para alinhar marcas ao texto detetado. Use Zoom para uma colocação precisa.\n\nArraste para desenhar uma linha ou seta e ajuste as pontas azuis. Escolha Carimbo de data e toque na página para inserir a data de hoje como texto editável. Ajuste o tamanho pelos cantos e o estilo em Aa. Selecione um objeto para duplicá-lo. Para texto, abra ⋮. Use ⋮ → Refazer para restaurar uma alteração desfeita nesta página.</string>
+    <string name="help_item_annotate_pdf">@string/annotate_details</string>
 </resources>

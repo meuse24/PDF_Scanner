@@ -112,7 +112,7 @@
     <string name="help_item_viewer_search">ビューアの文書内を検索で、PDF のネイティブテキストまたは保存済み OCR テキストを検索できます。矢印で個々の一致を移動します。テキストがない場合は、文書アクションから先に OCR を実行してください。</string>
     <string name="help_item_select">チェックボックスをタップして1件以上の項目を選択します。タイトルバーに件数が表示され、すべて選択もできます。</string>
     <string name="help_item_add_document_scan">＋をタップして「ドキュメントをスキャン」を選ぶと、システムスキャナで新しいページを取り込めます。保存すると、PDF は他の文書と同じようにアーカイブへ追加されます。</string>
-    <string name="help_item_add_document_import">＋をタップして「PDF をインポート」を選ぶと、システムのファイルピッカーが開きます。端末内の既存 PDF を選ぶと、保存後にアーカイブへコピーされます。\n\n名前が違っても同一のPDFがある場合は、キャンセルするかコピーを読み込むか選べます。</string>
+    <string name="help_item_add_document_import">+ から PDF のインポートを選び、ファイルを選択して名前を確認し、保存します。別名でも同一の PDF があれば、キャンセルするか「読み込む」を選べます。元のファイルは変わりません。</string>
     <string name="help_item_share_export">共有を使うと PDF を他のアプリに送れます。エクスポートを使うと PDF をダウンロードにコピーしたり、OCR レビュー、ドキュメント操作、複数選択から保存済み OCR テキストを TXT として保存できます。</string>
     <string name="help_section_pdf_edit">PDFを編集</string>
     <string name="help_section_pdf_pages">ページと構成</string>

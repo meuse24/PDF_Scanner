@@ -49,7 +49,12 @@ Hilt-Cache-Workaround (fehlende generierte Klassen): `./gradlew installDebug --n
 
 **`domain/pdf/`** — Clean-Architecture-Ports: `PdfStructureOps`, `PdfRenderingOps`, `PdfSecurityOps`, `PdfTextOps`, `PdfAnnotationOps`, `PdfMetadataOps`, `PdfImageRenderer`, `PdfExceptions`.
 
-**`util/PdfEditor.kt`** + `PdfEditorCore/Annotation/Overlay/Redaction/ImageOps` — zentrale PdfBox-Implementierung der PDF-Ports.
+**`util/PdfEditor.kt`** implementiert die PDF-Ports. `PdfEditorMarkupOps.kt` gruppiert Markierungen und Beschriftungen nach Seite. `PdfEditorAnnotationOps.kt` zeichnet die einzelnen Elemente.
+
+**PDF beschriften** – `AnnotateScreen.kt` verbindet Vorschau und Gesten mit den Bedienelementen in `AnnotateControls.kt`. `AnnotationSession` verwaltet Auswahl und Änderungen. Eine Ziehbewegung erzeugt erst beim Loslassen einen Eintrag in `AnnotationHistory`. Der Verlauf hält bis zu 100 Schritte pro Seite im Speicher. Die gespeicherte PDF enthält nur das Ergebnis.
+
+**PDF-Import** – `HomeImportCoordinator` wartet bei einem SHA-256-Treffer auf die Entscheidung. `ImportFileUseCase` nutzt die bereits kopierte Datei bei Zustimmung weiter und entfernt sie bei Abbruch. Kopie bearbeiten, PC-Upload und Backup-Wiederherstellung bleiben ohne Rückfrage.
+
 `SearchablePdfBuilder` implementiert `SearchablePdfGenerator`: Phase1 PdfRenderer+OCR, Phase2 PdfBox. AR/ZH/JA/KO: OCR-Text ja, Searchable-PDF-Textlayer **nein** (Arabisch ohne dediziertes OCR-Modell; CJK mit TTC/OTC-Font-Problem).
 
 **`data/local/`** — Room DB v9 (`pdf_scanner_db`), `ScanRecord` + `FolderEntity` + FTS4, Migrationen 1–9.
@@ -117,13 +122,14 @@ Hilt-Cache-Workaround (fehlende generierte Klassen): `./gradlew installDebug --n
 **JVM-Unit-Tests (`test/`):**
 - `domain/usecase/`: Delete/Trash/Restore/Purge/Append/MakeSearchable/ImportFile/AutoTag/RetroTag/ExportOcrText/CreatePdfFromImages
 - `domain/workflow/`: alle Workflow-Guards (Merge/Split/Reorder/Rotate/Delete/Extract/Duplicate/PageNumbers/Watermark/Compress/Protect/Unlock/Signature/Searchable/Redact/Highlight/Annotate)
-- `ui/`: HomeViewModel, SplitVM, ReorderVM, AppendVM, DocumentEditVM, TrashVM, ImagesToPdfVM, OcrReviewVM, QrScanVM, PdfViewerVM, AnnotateInteractionHelpers, PdfViewportMath
+- `ui/`: HomeViewModel, SplitVM, ReorderVM, AppendVM, DocumentEditVM, TrashVM, ImagesToPdfVM, OcrReviewVM, QrScanVM, PdfViewerVM, AnnotateInteractionHelpers, AnnotationHistoryTest, PdfViewportMath
 - `ui/entry/`: `AppEntryActionCodecTest`
 - `ui/navigation/`: `AppNavigationTest`
 - `util/`: PdfEditorTest (PDF-Core-Helper und echte PdfBox-Pfade), PdfEditorRealIntegrationTest (echte PDFs), BusinessCardParser, VCardBuilder, PdfPageBitmapCache
 - `domain/common` und `domain/model`: Page-/Filename-Helper und OCR-/Settings-Modelle
 
 **Instrumentation-Tests (`androidTest/`):**
+- `AnnotationEditorTest` prüft Gesten, Größe, Textformatierung, Duplizieren, Wiederholen und Datumsstempel.
 - `ImportAndPdfEditorInstrumentedTest`: PdfRenderer-Pfade, content://-Import, Highlight/Annotate/RemoveTextLayer/Grayscale/Redact
 - `SearchableAndRoundTripInstrumentedTest`: SearchablePdfBuilder, MakeSearchable, Export/Import-Roundtrips, ExportAsJpg
 - `AppDatabaseMigrationTest`: Room-Migrationen bis v8

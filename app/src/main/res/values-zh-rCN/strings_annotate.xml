@@ -12,7 +12,7 @@
     <string name="action_annotate_pdf">标注 PDF</string>
     <string name="annotate_screen_title">标注 PDF</string>
     <string name="annotate_description">为此 PDF 添加标记、形状和文字备注</string>
-    <string name="annotate_details">轻点形状，拖动蓝色角点可调整大小，拖动中心可移动形状。\n\n使用标注工具添加手绘标记、矩形、椭圆和文字备注。保存前，可选中现有标注并移动、改色、调整大小、编辑或删除。可搜索的 PDF 还支持“吸附”，可将手绘标记对齐到检测到的文本行。缩放模式可帮助精确放置。结果会保存为新的已标注 PDF 副本。\n\n拖动绘制直线或箭头，移动蓝色端点进行调整。选择日期戳并点按页面，即可插入可编辑的当天日期。拖动四角调整文字大小，点按 Aa 设置格式。选中对象即可复制，文字的复制选项位于 ⋮ 菜单。使用 ⋮ → 重做 可恢复本页已撤销的更改。</string>
+    <string name="annotate_details">选择工具后点按或拖动。用双指缩放或移动页面。对于可搜索的 PDF，Snap 可将标记对齐到文本行。\n\n点按对象并拖动中心即可移动。拖动蓝色角点调整形状或文字的大小，拖动端点调整直线或箭头。日期戳会插入可编辑的当天日期。在 Aa 中可组合使用粗体、斜体和下划线。\n\n点按复制图标即可复制对象，文字请用 ⋮ → 复制。点按 × 取消选择后即可翻页。撤销和 ⋮ → 重做 仅作用于当前页。\n\n点按 ✓ 保存副本，原件保持不变。保存后批注成为页面的一部分，无法再单独编辑。</string>
     <string name="annotate_apply">保存标注</string>
     <string name="annotate_mode_mark">标记</string>
     <string name="annotate_mode_write">文字</string>
@@ -59,5 +59,5 @@
     <string name="annotate_page_next_short">下一页</string>
     <string name="annotate_no_items">请先至少添加一条标注</string>
     <string name="annotate_error">添加标注时出错</string>
-    <string name="help_item_annotate_pdf">选择“标注 PDF”可使用手绘标记、矩形、椭圆和文字备注审阅文档。点击现有标注即可在保存前选中、移动、改色、调整大小、编辑或删除。可搜索的 PDF 还支持“吸附”，可按检测到的文本行对齐标记。需要精确放置时可使用缩放模式。\n\n拖动绘制直线或箭头，移动蓝色端点进行调整。选择日期戳并点按页面，即可插入可编辑的当天日期。拖动四角调整文字大小，点按 Aa 设置格式。选中对象即可复制，文字的复制选项位于 ⋮ 菜单。使用 ⋮ → 重做 可恢复本页已撤销的更改。</string>
+    <string name="help_item_annotate_pdf">@string/annotate_details</string>
 </resources>

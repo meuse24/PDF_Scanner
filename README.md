@@ -2,10 +2,12 @@
 
 Privacy-focused Android app for scanning, viewing, creating, editing, and protecting PDFs locally on the device.
 
+[German user guide (PDF)](docs/Bedienungsanleitung.pdf) · [Markdown source](docs/Bedienungsanleitung.md)
+
 ## What it does
 
 - Scan documents to PDF with Google's ML Kit Document Scanner
-- Import existing PDFs into the app archive
+- Import PDFs into the archive. For files of the same size, the app compares SHA-256 hashes locally and asks before importing an identical copy, even under a different name. Explicit editing copies, PC uploads and backup restores skip this prompt.
 - Start scans from app shortcuts, a Quick Settings tile, or a home-screen widget
 - Open PDFs from other apps in an offline reader with page thumbnails, an outline, text selection, links, search, session password entry, and reading-position history. Share or print from the reader, or choose Archive to start an import.
 - Open Reading mode from the archive viewer's overflow menu. Sharing PDFs or images to the scanner opens the existing import flow.
@@ -30,7 +32,8 @@ Privacy-focused Android app for scanning, viewing, creating, editing, and protec
 - Extract business-card contact data with OCR and export vCard 3.0 files
 - Merge, split, reorder, rotate, extract, duplicate, and delete pages
 - Recover deleted documents from an in-app trash for 30 days before permanent purge
-- Add annotations with marks, rectangles, ovals, text notes, and zoom-aware editing
+- Mark text, draw rectangles, ovals, lines and arrows, and insert editable date stamps or text notes. Drag corners to resize shapes and text, or move either endpoint of a line or arrow. Use Aa to combine bold, italic and underline.
+- Duplicate a selection, undo or redo up to 100 changes per page, and pan or zoom with two fingers. Saving embeds the annotations in a new PDF. The original stays unchanged.
 - Add page numbers, text watermarks, and signatures
 - Compress PDFs, protect them with passwords, unlock them, remove text layers, convert to grayscale, and restrict usage
 - Export OCR text as an editable Word document (.docx) to Downloads
@@ -70,7 +73,7 @@ The app uses standard cryptography for user-initiated file and backup protection
 
 - Android 10+ (API 29)
 - Google Play Services for ML Kit scanning and OCR
-- Android SDK Platform 36.1 for building
+- Android SDK Platform 37 for building
 
 ## Build
 
@@ -110,7 +113,7 @@ If Hilt-generated classes go missing after an incremental install, force a fresh
 
 Main editor flows:
 
-- `annotate/` full-screen PDF annotation editor
+- `annotate/` full-screen editor with controls in `AnnotateControls.kt`, selection and edits in `AnnotationSession.kt`, and per-page undo and redo in `AnnotationHistory.kt`
 - `redact/` secure redaction editor
 - `imagestopdf/` gallery images to PDF flow
 - `viewer/` in-app PDF reader backed by Android PdfRenderer
@@ -129,7 +132,8 @@ Recent structure work:
 - Added folders, favorites, app-lock settings, business-card vCard export, and Android Print integration
 - Added optional OCR-based tags, tag filter chips, retroactive tagging from Settings, and OCR text TXT export
 - Added an in-app PdfRenderer viewer with lazy page rendering, local bitmap cache, inline pinch-to-zoom with cross-page scroll, double-tap zoom toggle, debounced zoom re-render, zoom overlay, and viewer action bar
-- `PdfEditor` split into focused ops files for annotations, overlays, redaction, images, and shared core helpers
+- `PdfEditorMarkupOps.kt` groups annotations by page and delegates drawing to `PdfEditorAnnotationOps.kt`.
+- `HomeImportCoordinator` waits for duplicate confirmation while `ImportFileUseCase` retains the copied file. Cancelling removes the pending copy. Confirming continues without rereading the source.
 - `HomeScreen` split into archive content, dialogs, sheets, and small screen models
 - String resources split by feature with `strings_annotate.xml`, `strings_images_to_pdf.xml`, `strings_shortcuts.xml`, `strings_folders.xml`, `strings_lock.xml`, and `strings_businesscard.xml` in every locale
 - Legacy `HighlightScreen` removed; active editing now lives in `annotate/` and `redact/`

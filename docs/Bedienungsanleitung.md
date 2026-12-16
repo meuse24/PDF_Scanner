@@ -1,8 +1,9 @@
 ---
 title: "M24 PDF Scanner"
 subtitle: "Vollständige Bedienungsanleitung"
-date: "Version 2.1 · Juli 2026"
+date: "Version 2.8.3 · Dezember 2026"
 lang: de-DE
+papersize: a4
 toc: true
 toc-depth: 3
 numbersections: true
@@ -33,7 +34,7 @@ header-includes:
   - \pagestyle{fancy}
   - \fancyhf{}
   - \fancyhead[L]{\small\textcolor{mittelgrau}{M24 PDF Scanner · Bedienungsanleitung}}
-  - \fancyhead[R]{\small\textcolor{mittelgrau}{Version 2.1}}
+  - \fancyhead[R]{\small\textcolor{mittelgrau}{Version 2.8.3}}
   - \fancyfoot[C]{\small\thepage}
   - \renewcommand{\headrulewidth}{0.4pt}
   - \renewcommand{\footrulewidth}{0pt}
@@ -55,12 +56,12 @@ M24 PDF Scanner ist eine datenschutzorientierte Android-App zum Scannen, Verwalt
 
 | Bereich | Funktionen |
 |---|---|
-| **Erfassen** | Kamera-Scan, PDF-Import, Bilder zu PDF, Teilen aus anderen Apps |
+| **Erfassen** | Kamera-Scan, PDF-Import mit Duplikatprüfung, Bilder zu PDF, Teilen aus anderen Apps |
 | **Lesen** | Integrierter PDF-Viewer, Zoom, Seiten-Navigation |
 | **Texterkennung** | OCR in 13 Sprachen, durchsuchbare PDFs, TXT-Export, Auto-Tags |
 | **Übersetzung** | On-device-Übersetzung in 10 Sprachen via ML Kit |
 | **Seiten** | Umsortieren, Drehen, Anhängen, Aufteilen, Löschen, Duplizieren |
-| **Bearbeiten** | PDF-Formulare ausfüllen, Annotieren, Signieren, Wasserzeichen, Seitenzahlen, Schwärzen |
+| **Bearbeiten** | PDF-Formulare ausfüllen, Beschriften, Signieren, Wasserzeichen, Seitenzahlen, Schwärzen |
 | **Exportieren** | Word (.docx), Graustufen, Komprimieren, Als JPG |
 | **Analyse** | QR-Codes, Visitenkarten mit vCard-Export |
 | **Sicherheit** | PDF-Passwortschutz, App-Lock (Biometrie), verschlüsselte Backups |
@@ -76,6 +77,8 @@ M24 PDF Scanner ist eine datenschutzorientierte Android-App zum Scannen, Verwalt
 - **Backups** – werden ausschließlich auf explizite Benutzeraktion erstellt, sind mit Argon2id+Tink verschlüsselt und enthalten keine wiederherstellbaren Passwörter
 - **ML Kit** – OCR- und Übersetzungsmodelle werden von Google Play Services geladen; die Verarbeitung selbst läuft lokal
 
+[Datenschutzrichtlinie](https://github.com/meuse24/PDF_Scanner/blob/master/PRIVACY.md) und [Quellcode](https://github.com/meuse24/PDF_Scanner)
+
 ## Systemanforderungen
 
 - Android 10 oder neuer (API 29+)
@@ -88,12 +91,12 @@ M24 PDF Scanner ist eine datenschutzorientierte Android-App zum Scannen, Verwalt
 
 ## Dokument scannen
 
-Tippen Sie auf der Startseite auf den runden **Scan-Button** (Kamera-Symbol) unten rechts. Die Scan-Oberfläche von Google ML Kit Document Scanner öffnet sich.
+Tippen Sie im Archiv auf **+ → Dokument scannen**. Der Dokumentenscanner öffnet sich.
 
 1. Halten Sie die Kamera über das Dokument – die App erkennt Kanten automatisch
 2. Tippen Sie auf den Auslöser oder nutzen Sie den Auto-Modus
 3. Scannen Sie weitere Seiten, oder bestätigen Sie mit **Fertig**
-4. Die App speichert das Dokument als mehrseitiges PDF
+4. Prüfen Sie den Dateinamen, wählen Sie bei Bedarf die Texterkennung und tippen Sie auf **Speichern**.
 
 \begin{tipp}
 \textbf{Tipp:} Für beste Ergebnisse sorgen Sie für gleichmäßige Beleuchtung und legen Sie das Dokument auf einem kontraststarken Untergrund ab.
@@ -101,25 +104,23 @@ Tippen Sie auf der Startseite auf den runden **Scan-Button** (Kamera-Symbol) unt
 
 ## PDF importieren
 
-1. Tippen Sie auf das **Import-Symbol** (Datei mit Pfeil) in der App-Leiste
-2. Der Systemdatei-Picker öffnet sich – wählen Sie eine oder mehrere PDF-Dateien aus
-3. Die App kopiert die Datei(en) sofort in das interne Archiv
+1. Tippen Sie im Archiv auf **+** und wählen Sie **PDF importieren**.
+2. Wählen Sie eine PDF-Datei aus. Prüfen Sie den Dateinamen und ändern Sie ihn bei Bedarf.
+3. Tippen Sie auf **Speichern**. Die App legt eine Kopie im Archiv ab. Die Quelldatei bleibt unverändert.
 
-\begin{hinweis}
-\textbf{Hinweis:} Importierte Dateien werden in den internen Speicher der App kopiert. Die Originaldatei an ihrem ursprünglichen Ort bleibt unverändert.
-\end{hinweis}
+### Was passiert bei einem Duplikat?
+
+Bei gleicher Dateigröße vergleicht die App die SHA-256-Prüfsummen auf dem Gerät. So erkennt sie eine identische Datei auch unter anderem Namen. Ein neuer Scan desselben Blatts kann andere Dateidaten enthalten und deshalb ohne Rückfrage importiert werden.
+
+Bei einem Treffer zeigt die App den Namen des vorhandenen Dokuments an. Mit **Abbrechen** behalten Sie nur den bisherigen Archivstand. Mit **Trotzdem importieren** legen Sie eine weitere Kopie an. Bei einer Namenskollision ergänzt die App eine Nummer.
+
+Die Rückfrage gilt für den normalen PDF-Import. **Kopie bearbeiten**, Uploads über die PC-Verbindung und die Wiederherstellung eines Backups sind davon ausgenommen.
 
 ## Bilder zu PDF
 
-Mit dieser Funktion erstellen Sie ein PDF aus Fotos der Galerie:
-
-1. Öffnen Sie das **Seitenmenü** (Hamburger-Symbol) → **Bilder zu PDF**
-2. Wählen Sie ein oder mehrere Bilder aus der Galerie
-3. Wählen Sie das Seitenlayout:
-   - **1 Bild pro Seite** – maximale Größe
-   - **2 Bilder pro Seite** – zwei Bilder nebeneinander
-   - **4 Bilder pro Seite** – Rasteranordnung
-4. Vergeben Sie einen Dateinamen und bestätigen Sie mit **Erstellen**
+1. Tippen Sie auf **+ → Bilder zu PDF** und wählen Sie ein oder mehrere Bilder aus.
+2. Mit **Standardseite** platzieren Sie ein, zwei oder vier Bilder pro Seite. Mit **Fotoformat** erhält jedes Bild eine eigene Seite im Seitenverhältnis des Fotos.
+3. Geben Sie einen Dateinamen ein und erstellen Sie das PDF.
 
 ## Teilen aus anderen Apps
 
@@ -130,7 +131,7 @@ Dateien können direkt aus anderen Android-Apps an M24 PDF Scanner gesendet werd
 - **Mehrere Bilder gleichzeitig:** Mehrfachauswahl in der Galerie → Teilen
 - **PDF direkt öffnen:** Langes Tippen auf eine PDF-Datei → „Öffnen mit" → M24 PDF Scanner
 
-Die App öffnet in allen Fällen einen Bestätigungsdialog, bevor die Datei ins Archiv übernommen wird.
+Mit **Öffnen mit** gelangen Sie zunächst in den Lesemodus. Tippen Sie auf **Archivieren**, um den PDF-Import zu starten. Über **Kopie bearbeiten** legen Sie gezielt eine Arbeitskopie an.
 
 ## App-Shortcuts und Schnellzugriff
 
@@ -255,7 +256,7 @@ Tippen Sie auf ein beliebiges Dokument im Archiv, um es im integrierten Viewer z
 | Stift | Dokumentaktionen öffnen (Seiten, Bearbeiten, Analyse, Export, Schutz) |
 | Lupe im Dokument | Text im geöffneten PDF suchen |
 | Teilen | Dokument an eine andere App weitergeben |
-| Drei Punkte (⋮) | Exportieren, PDF drucken, extern öffnen – bei Formular-PDFs zusätzlich „Formular ausfüllen" |
+| Drei-Punkte-Menü | Exportieren, PDF drucken, extern öffnen – bei Formular-PDFs zusätzlich „Formular ausfüllen" |
 
 Der Zurück-Pfeil in der oberen Leiste schließt den Viewer und führt zurück ins Archiv.
 
@@ -512,26 +513,35 @@ Teilen Sie ein Dokument an einer oder mehreren Seitengrenzen:
 
 \newpage
 
-# Annotieren und Bearbeiten
+# Beschriften und Bearbeiten
 
-## Annotieren
+## PDF beschriften
 
-Der Annotations-Editor ermöglicht das Hinzufügen visueller Markierungen:
+Wählen Sie im Aktionsmenü **Bearbeiten → PDF beschriften** und oben links ein Werkzeug. Mit zwei Fingern zoomen und verschieben Sie die Seite.
 
-1. **Aktions-Sheet → Bearbeiten → Annotieren**
+### Werkzeuge verwenden
 
-**Verfügbare Werkzeuge:**
+- **Markieren** – Ziehen Sie über den gewünschten Bereich. Bei durchsuchbaren PDFs können Sie **Snap** aktivieren, um die Markierung an erkannten Textzeilen auszurichten.
+- **Rechteck und Oval** – Wählen Sie eine Füllung oder eine Kontur. Ziehen Sie die Form auf oder tippen Sie einmal für eine Standardgröße.
+- **Linie und Pfeil** – Ziehen Sie vom Start zum Ziel. Die Pfeilspitze liegt am Ziel. Beide Endpunkte lassen sich später einzeln verschieben.
+- **Textnotiz** – Tippen Sie auf die gewünschte Stelle und geben Sie den Text ein. Unter **Aa** können Sie drei Größen wählen und **Fett**, **Kursiv** und **Unterstrichen** kombinieren.
+- **Datumsstempel** – Tippen Sie auf die Seite, um das heutige Datum einzufügen. Sie können es anschließend wie eine Textnotiz bearbeiten.
 
-| Werkzeug | Beschreibung |
-|---|---|
-| **Markierung** | Farbige Textmarkierung (Highlight) |
-| **Rechteck** | Rechteckige Hervorhebung oder Rahmen |
-| **Oval** | Elliptischer Rahmen |
-| **Textnotiz** | Freier Text an beliebiger Position |
+### Auswählen und ändern
 
-Für jedes Werkzeug können Farbe und Stärke angepasst werden. Der Editor unterstützt **Zoom**, damit Sie auch kleine Bereiche präzise annotieren können.
+Tippen Sie ein Objekt an. Ziehen Sie es in der Mitte, um es zu verschieben. An den blauen Ecken ändern Sie die Größe von Formen und Text stufenlos. Oben wählen Sie Farbe, Strichstärke oder Textformat.
 
-Tippen Sie auf **Speichern**, um die Annotationen fest in die PDF zu rendern.
+Tippen Sie auf das Kopiersymbol oder wählen Sie bei Text und Datum **Duplizieren** im Drei-Punkte-Menü. Ziehen Sie die formatierte Kopie an die gewünschte Stelle.
+
+Mit **X** heben Sie die Auswahl auf und können wieder blättern. Der Papierkorb löscht das ausgewählte Objekt.
+
+### Änderungen zurücknehmen und speichern
+
+Der gebogene Pfeil macht Änderungen rückgängig. Im Drei-Punkte-Menü finden Sie **Wiederholen**, **Hilfe** und die Löschbefehle. Der Verlauf umfasst bis zu 100 Schritte je Seite. Auch nach dem Löschen aller Beschriftungen stellen Sie jede Seite einzeln wieder her.
+
+\begin{hinweis}
+Mit dem Haken speichern Sie eine Kopie. Das Original bleibt unverändert. In der Kopie lassen sich die Beschriftungen nicht mehr einzeln bearbeiten.
+\end{hinweis}
 
 ## Signieren
 
@@ -804,11 +814,11 @@ Ein Backup enthält:
 
 ## PC-Verbindung (lokaler WLAN-Transfer)
 
-Über das Hauptmenü (☰) erreichen Sie **PC-Verbindung** – einen kabellosen Dateitransfer zu einem Computer im selben WLAN, ganz ohne Zusatzsoftware am PC.
+Über das Hauptmenü erreichen Sie **PC-Verbindung** – einen kabellosen Dateitransfer zu einem Computer im selben WLAN, ganz ohne Zusatzsoftware am PC.
 
 1. Öffnen Sie das Hauptmenü und tippen Sie auf **PC-Verbindung**
 2. Bestätigen Sie beim ersten Start den Hinweis zum lokalen Netzwerkzugriff
-3. Tippen Sie auf **Mit PC verbinden** – die App zeigt eine Adresse (z. B. `http://192.168.178.20:8080`) und eine 4-stellige PIN
+3. Tippen Sie auf **Mit PC verbinden**. Die App zeigt die lokale Webadresse und eine vierstellige PIN an.
 4. Öffnen Sie diese Adresse im Browser Ihres PCs und geben Sie die PIN ein
 5. Im Browser sehen Sie Ihr Archiv, können Dokumente herunterladen und per Formular neue PDFs hochladen (maximal 25 MB pro Datei)
 6. Tippen Sie auf **Trennen**, um die Verbindung zu beenden, oder verwenden Sie die Stopp-Aktion in der Benachrichtigung
@@ -893,8 +903,6 @@ Wie lange die Verbindung ohne Zugriff offen bleibt, legen Sie unter **Einstellun
 | **Hilfe** | Integrierte Hilfe mit allen Funktionen |
 | **Bewertung** | App im Play Store bewerten |
 
-\newpage
-
 # Shortcuts, Quick-Settings-Kachel und Widget
 
 ## App-Shortcuts
@@ -956,11 +964,3 @@ Tippen Sie auf **Löschen** → das Dokument landet im Papierkorb → öffnen Si
 ## Was passiert, wenn ich die App deinstalliere?
 
 Alle Dokumente im internen App-Speicher werden beim Deinstallieren der App gelöscht. Erstellen Sie vorher ein Backup, um Ihre Dokumente zu sichern.
-
----
-
-\vspace{2em}
-\begin{center}
-\textcolor{mittelgrau}{\small M24 PDF Scanner · Version 2.1 · Juli 2026}\\
-\textcolor{mittelgrau}{\small Datenschutzrichtlinie und Quellcode: \texttt{https://github.com/meuse24/PDF\_Scanner}}
-\end{center}

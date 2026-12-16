@@ -116,7 +116,7 @@
     <string name="help_item_viewer_search">Usa Buscar en el documento en el visor para buscar texto PDF nativo o texto OCR guardado. Las flechas cambian entre coincidencias individuales. Si no hay texto, ejecuta primero OCR desde las acciones del documento.</string>
     <string name="help_item_select">Toca la casilla para seleccionar una o varias entradas. La barra de título muestra la cantidad y permite seleccionar todo.</string>
     <string name="help_item_add_document_scan">Toca + y elige Escanear documento para capturar páginas nuevas con el escáner del sistema. Después de guardar, el PDF aparece en el archivo como cualquier otro documento.</string>
-    <string name="help_item_add_document_import">Toca + y elige Importar PDF para abrir el selector de archivos del sistema. Elige un PDF existente de tu dispositivo; al guardarlo, se copiará al archivo.\n\nSi ya hay un PDF idéntico, incluso con otro nombre, puedes cancelar o importar una copia.</string>
+    <string name="help_item_add_document_import">Pulsa + → Importar PDF, elige un archivo, revisa el nombre y guarda. Si hay un PDF idéntico, aunque tenga otro nombre, puedes cancelar o elegir Importar de todos modos. El original se conserva.</string>
     <string name="help_item_share_export">Usa Compartir para enviar PDFs a otras aplicaciones. Usa Exportar para copiar PDFs a Descargas o para guardar el texto OCR almacenado como TXT desde la revisión OCR, las acciones del documento o la selección múltiple.</string>
     <string name="help_section_pdf_edit">Editar PDFs</string>
     <string name="help_section_pdf_pages">Páginas y estructura</string>

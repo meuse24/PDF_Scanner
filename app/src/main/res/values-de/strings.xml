@@ -116,7 +116,7 @@
     <string name="help_item_viewer_search">Nutze im Viewer Dokument durchsuchen, um die PDF-Textschicht oder gespeicherten OCR-Text zu finden. Die Pfeile wechseln zwischen einzelnen Fundstellen. Falls kein Text vorliegt, führe zuerst über die Dokumentaktionen eine OCR aus.</string>
     <string name="help_item_select">Checkbox eines Eintrags antippen, um ihn auszuwählen. Die Titelleiste zeigt die Anzahl und ermöglicht das Auswählen aller Einträge.</string>
     <string name="help_item_add_document_scan">Tippe auf + und wähle Dokument scannen, um neue Seiten mit dem Systemscanner zu erfassen. Nach dem Speichern erscheint das PDF wie jedes andere Dokument in der Ablage.</string>
-    <string name="help_item_add_document_import">Tippe auf + und wähle PDF importieren, um den System-Dateipicker zu öffnen. Wähle eine vorhandene PDF auf deinem Gerät; nach dem Speichern wird sie in die Ablage kopiert.</string>
+    <string name="help_item_add_document_import">Tippe auf + und wähle PDF importieren, um den System-Dateipicker zu öffnen. Wähle eine vorhandene PDF auf deinem Gerät; nach dem Speichern wird sie in die Ablage kopiert.\n\nIst eine identische PDF schon im Archiv, kannst du abbrechen oder eine Kopie importieren. Auch ein anderer Dateiname wird erkannt.</string>
     <string name="help_item_share_export">Mit Teilen sendest du PDFs an andere Apps. Mit Exportieren kopierst du PDFs in den Downloads-Ordner oder gespeicherten OCR-Text als TXT aus OCR-Prüfung, Dokumentaktionen oder Mehrfachauswahl.</string>
     <string name="help_section_pdf_edit">PDFs bearbeiten</string>
     <string name="help_section_pdf_pages">Seiten und Struktur</string>
@@ -562,4 +562,7 @@
     <string name="ocr_export_as_file">Als Textdatei speichern</string>
     <string name="ocr_export_success">In Downloads gespeichert: %1$s</string>
     <string name="ocr_export_error">Textexport fehlgeschlagen</string>
-    <string name="ocr_export_nothing_to_export">Kein gewähltes Dokument hat OCR-Text</string></resources>
+    <string name="ocr_export_nothing_to_export">Kein gewähltes Dokument hat OCR-Text</string>    <string name="import_duplicate_title">PDF bereits im Archiv</string>
+    <string name="import_duplicate_message">Diese PDF ist mit „%1$s“ identisch. Möchtest du eine weitere Kopie importieren?</string>
+    <string name="import_duplicate_confirm">Trotzdem importieren</string>
+</resources>

@@ -146,7 +146,6 @@ class FormFillViewModel @Inject constructor(
         _uiState.value.pageBitmap?.recycle()
         documentHandle?.close()
         documentHandle = null
-        super.onCleared()
     }
 
     private suspend fun loadForm(record: info.meuse24.pdf_scanner.domain.model.Document) {

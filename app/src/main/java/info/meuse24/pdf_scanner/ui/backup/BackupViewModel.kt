@@ -226,7 +226,6 @@ class BackupViewModel @Inject constructor(
         // already cancelled here, so clean up synchronously rather than via a coroutine.
         preparedSession?.stagingDir?.deleteRecursively()
         preparedSession = null
-        super.onCleared()
     }
 
     private fun clearPendingExport() {

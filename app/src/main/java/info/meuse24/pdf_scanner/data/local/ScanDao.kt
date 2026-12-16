@@ -79,7 +79,16 @@ interface ScanDao {
     @Query("UPDATE scan_records SET fileSize = :fileSize WHERE id = :id")
     suspend fun updateFileSize(id: Long, fileSize: Long)
 
-    @Query("UPDATE scan_records SET pageCount = :pageCount, fileSize = :fileSize WHERE id = :id")
+    // Page edits preserve the PDF text layer, but invalidate cached text and derived tags.
+    @Query(
+        """
+        UPDATE scan_records
+        SET pageCount = :pageCount, fileSize = :fileSize,
+            extracted_text = NULL, ocr_page_text_json = NULL, tags = NULL,
+            ocr_confidence = NULL, ocr_language = NULL
+        WHERE id = :id
+        """
+    )
     suspend fun updatePageMetrics(id: Long, pageCount: Int, fileSize: Long)
 
     @Query(

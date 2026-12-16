@@ -3,6 +3,7 @@ package info.meuse24.pdf_scanner.domain.usecase
 import info.meuse24.pdf_scanner.domain.model.Document
 import info.meuse24.pdf_scanner.domain.repository.TrashDocumentRepository
 import javax.inject.Inject
+import kotlinx.coroutines.sync.withLock
 
 class TrashScansUseCase @Inject constructor(
     private val repository: TrashDocumentRepository
@@ -12,7 +13,9 @@ class TrashScansUseCase @Inject constructor(
         require(records.all { it.id > 0L }) { "TrashScansUseCase requires persisted records" }
 
         val ids = records.map { it.id }
-        repository.softDelete(ids, System.currentTimeMillis())
+        trashMutationMutex.withLock {
+            repository.softDelete(ids, System.currentTimeMillis())
+        }
         return ids
     }
 }

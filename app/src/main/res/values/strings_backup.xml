@@ -43,7 +43,7 @@
 
     <string name="backup_export_success" tools:ignore="PluralsCandidate">Backup created (%1$d documents)</string>
     <string name="backup_export_error_leftover">%1$s An incomplete backup file may remain in the target folder.</string>
-    <string name="backup_restore_success">Restored %1$d documents (%2$d new folders, %3$d reused)</string>
+    <string name="backup_restore_success">Documents restored: %1$d. New folders: %2$d. Existing folders reused: %3$d.</string>
     <string name="backup_cancelled">Cancelled</string>
 
     <string name="backup_error_passphrase_too_short">Use at least 8 characters</string>

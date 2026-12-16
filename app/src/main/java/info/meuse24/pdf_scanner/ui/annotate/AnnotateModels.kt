@@ -2,10 +2,12 @@ package info.meuse24.pdf_scanner.ui.annotate
 
 import androidx.compose.runtime.saveable.listSaver
 import info.meuse24.pdf_scanner.R
+import info.meuse24.pdf_scanner.domain.usecase.StrokeKind
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationOval
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationRect
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationShapeStyle
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationStroke
+import info.meuse24.pdf_scanner.domain.usecase.AnnotationTextStyle
 import info.meuse24.pdf_scanner.domain.usecase.DEFAULT_ANNOTATION_COLOR_ARGB
 
 internal enum class AnnotateTool {
@@ -15,6 +17,9 @@ internal enum class AnnotateTool {
     RECT_FRAME,
     OVAL_FILLED,
     OVAL_FRAME,
+    DATE,
+    LINE,
+    ARROW,
     ZOOM
 }
 
@@ -31,7 +36,18 @@ internal data class AnnotationTextDraft(
     val anchorY: Float,
     val text: String,
     val fontSizeFraction: Float,
-    val color: Int
+    val color: Int,
+    val style: AnnotationTextStyle = AnnotationTextStyle(),
+    val pageAspect: Float = 1f,
+    val displayText: String = text,
+    val widthEm: Float = text.lines().maxOf { it.length } * .62f
+)
+
+internal fun AnnotationTextStyle.pack() =
+    (if (bold) 1 else 0) + (if (italic) 2 else 0) + (if (underline) 4 else 0)
+
+internal fun unpackTextStyle(flags: Int) = AnnotationTextStyle(
+    bold = flags and 1 != 0, italic = flags and 2 != 0, underline = flags and 4 != 0
 )
 
 internal data class AnnotationShapeDraft(
@@ -39,11 +55,6 @@ internal data class AnnotationShapeDraft(
     val pageIndex: Int,
     val start: Pair<Float, Float>,
     val end: Pair<Float, Float>
-)
-
-internal data class AnnotationHistoryEntry(
-    val pageIndex: Int,
-    val kind: AnnotationHistoryKind
 )
 
 internal data class MarkerWidthOption(
@@ -93,6 +104,7 @@ internal val annotateStrokeListSaver = listSaver<List<AnnotationStroke>, List<St
                     add(point.first.toString())
                     add(point.second.toString())
                 }
+                add(stroke.kind.name)
             }
         }
     },
@@ -117,7 +129,8 @@ internal val annotateStrokeListSaver = listSaver<List<AnnotationStroke>, List<St
                 points = points,
                 pageIndex = pageIndex,
                 strokeWidthFraction = strokeWidthFraction,
-                color = color
+                color = color,
+                kind = StrokeKind.entries.find { it.name == pointValues.getOrNull(pointCount * 2) } ?: StrokeKind.MARKER
             )
         }
     }
@@ -196,7 +209,11 @@ internal val annotateCommentListSaver = listSaver<List<AnnotationTextDraft>, Lis
                 comment.anchorY.toString(),
                 comment.fontSizeFraction.toString(),
                 comment.color.toString(),
-                comment.text
+                comment.text,
+                comment.style.pack().toString(),
+                comment.pageAspect.toString(),
+                comment.displayText,
+                comment.widthEm.toString()
             )
         }
     },
@@ -209,22 +226,11 @@ internal val annotateCommentListSaver = listSaver<List<AnnotationTextDraft>, Lis
                 anchorY = saved[2].toFloatOrNull() ?: return@mapNotNull null,
                 fontSizeFraction = saved[3].toFloatOrNull() ?: return@mapNotNull null,
                 color = saved[4].toIntOrNull() ?: return@mapNotNull null,
-                text = saved[5]
-            )
-        }
-    }
-)
-
-internal val annotateHistorySaver = listSaver<List<AnnotationHistoryEntry>, List<String>>(
-    save = { history ->
-        history.map { entry -> listOf(entry.pageIndex.toString(), entry.kind.name) }
-    },
-    restore = { values ->
-        values.mapNotNull { saved ->
-            if (saved.size < 2) return@mapNotNull null
-            AnnotationHistoryEntry(
-                pageIndex = saved[0].toIntOrNull() ?: return@mapNotNull null,
-                kind = saved[1].toAnnotationHistoryKindOrNull() ?: return@mapNotNull null
+                text = saved[5],
+                style = unpackTextStyle(saved.getOrNull(6)?.toIntOrNull() ?: 0),
+                pageAspect = saved.getOrNull(7)?.toFloatOrNull() ?: 1f,
+                displayText = saved.getOrNull(8) ?: saved[5],
+                widthEm = saved.getOrNull(9)?.toFloatOrNull() ?: saved[5].length * .62f
             )
         }
     }
@@ -247,6 +253,11 @@ internal val annotationSelectionSaver = listSaver<AnnotationSelection?, String>(
 )
 
 internal fun AnnotationShapeDraft.toPreviewShape(color: Int, widthFraction: Float): Any? {
+    if (tool == AnnotateTool.LINE || tool == AnnotateTool.ARROW) {
+        if (kotlin.math.hypot(start.first - end.first, start.second - end.second) < .01f) return null
+        return AnnotationStroke(listOf(start, end), pageIndex, widthFraction, color.toOpaqueColor(),
+            if (tool == AnnotateTool.LINE) StrokeKind.LINE else StrokeKind.ARROW)
+    }
     val left = kotlin.math.min(start.first, end.first)
     val top = kotlin.math.min(start.second, end.second)
     val right = kotlin.math.max(start.first, end.first)
@@ -305,6 +316,7 @@ internal fun String.toAnnotationHistoryKindOrNull(): AnnotationHistoryKind? =
     AnnotationHistoryKind.entries.firstOrNull { it.name == this }
 
 internal fun AnnotateTool.usesOpaqueAnnotationColor(): Boolean = when (this) {
+    AnnotateTool.DATE, AnnotateTool.LINE, AnnotateTool.ARROW,
     AnnotateTool.TEXT,
     AnnotateTool.RECT_FILLED,
     AnnotateTool.RECT_FRAME,

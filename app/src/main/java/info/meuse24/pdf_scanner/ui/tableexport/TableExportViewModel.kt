@@ -389,7 +389,6 @@ class TableExportViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        super.onCleared()
         draftSaveJob?.cancel()
     }
 }

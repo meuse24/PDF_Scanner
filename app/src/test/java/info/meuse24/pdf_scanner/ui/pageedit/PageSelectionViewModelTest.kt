@@ -88,6 +88,7 @@ class PageSelectionViewModelTest {
             errorMapper = WorkflowErrorMapper(FakeResourceProvider(fallback = "err")),
             storageProvider = object : StorageProvider {
                 override fun scansDir(): File = scansDir
+                override fun usableSpace(directory: File): Long = directory.usableSpace
                 override fun tempDir(): File = File(tmpFolder.root, "temp").apply { mkdirs() }
             },
             dispatcherProvider = TestDispatcherProvider(testDispatcher),

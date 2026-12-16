@@ -2,7 +2,7 @@ package info.meuse24.pdf_scanner.ui.ocr
 
 import android.content.ClipData
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -106,7 +106,7 @@ fun OcrReviewScreen(
         aiPromptToCopy?.let { request ->
             clipboard.setClipEntry(ClipData.newPlainText("", request.prompt).toClipEntry())
             viewModel.onAiPromptCopied()
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.chatbotUrl))) }
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, request.chatbotUrl.toUri())) }
             snackbarHostState?.showSnackbar(aiPromptCopiedMessage)
         }
     }

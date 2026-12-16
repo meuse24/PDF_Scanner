@@ -7,6 +7,7 @@ import info.meuse24.pdf_scanner.domain.backup.BackupFileEntry
 import info.meuse24.pdf_scanner.domain.backup.BackupManifest
 import info.meuse24.pdf_scanner.domain.backup.BackupStagingResult
 import info.meuse24.pdf_scanner.domain.gateway.BackupPayloadStagingReader
+import info.meuse24.pdf_scanner.domain.gateway.StorageProvider
 import java.io.File
 import java.io.InputStream
 import java.io.IOException
@@ -21,8 +22,10 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Singleton
-class BackupZipStagingReader @Inject constructor() : BackupPayloadStagingReader {
-    internal var usableSpace: (File) -> Long = { directory -> directory.usableSpace }
+class BackupZipStagingReader internal constructor(
+    private val usableSpace: (File) -> Long
+) : BackupPayloadStagingReader {
+    @Inject constructor(storage: StorageProvider) : this(storage::usableSpace)
 
     private val json = Json {
         ignoreUnknownKeys = true

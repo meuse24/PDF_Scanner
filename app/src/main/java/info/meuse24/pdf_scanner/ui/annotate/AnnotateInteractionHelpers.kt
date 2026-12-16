@@ -26,8 +26,97 @@ internal data class AnnotationSelectionFrame(
     val right: Float,
     val bottom: Float,
     val handleX: Float,
-    val handleY: Float
+    val handleY: Float,
+    val resizable: Boolean = false,
+    val endpoints: List<Pair<Float, Float>>? = null
 )
+
+internal enum class ResizeCorner(val left: Boolean, val top: Boolean) {
+    TOP_LEFT(true, true), TOP_RIGHT(false, true), BOTTOM_LEFT(true, false), BOTTOM_RIGHT(false, false)
+}
+
+internal fun AnnotationSelectionFrame.cornerAt(
+    point: Pair<Float, Float>,
+    widthPx: Float,
+    heightPx: Float,
+    radiusPx: Float
+): ResizeCorner? {
+    if (!resizable) return null
+    val x = point.first
+    val y = point.second
+    if (endpoints != null) {
+        fun distance(p: Pair<Float, Float>) = kotlin.math.hypot((x - p.first) * widthPx, (y - p.second) * heightPx)
+        val a = distance(endpoints.first())
+        val b = distance(endpoints.last())
+        // Reserve the middle third for moving short segments.
+        if (min(a, b) > radiusPx || min(a, b) * 2 > max(a, b)) return null
+        return if (a < b) ResizeCorner.TOP_LEFT else ResizeCorner.BOTTOM_RIGHT
+    }
+    val midX = (left + right) / 2
+    val midY = (top + bottom) / 2
+    // Keep a move target in the centre even when the four touch targets overlap.
+    if (kotlin.math.abs(x - midX) < (right - left) / 4 &&
+        kotlin.math.abs(y - midY) < (bottom - top) / 4) return null
+    val corner = ResizeCorner.entries.first { it.left == (x < midX) && it.top == (y < midY) }
+    val dx = (x - if (corner.left) left else right) * widthPx
+    val dy = (y - if (corner.top) top else bottom) * heightPx
+    return corner.takeIf { dx * dx + dy * dy <= radiusPx * radiusPx }
+}
+
+internal fun resizeSelectionBy(
+    selection: AnnotationSelection,
+    corner: ResizeCorner,
+    dx: Float,
+    dy: Float,
+    state: AnnotationElementState
+): AnnotationElementState {
+    val frame = selectionFrame(selection, state) ?: return state
+    if (!frame.resizable) return state
+    if (frame.endpoints != null) {
+        val points = frame.endpoints.toMutableList()
+        val index = if (corner.left) 0 else 1
+        val (x, y) = points[index]
+        points[index] = (x + dx).coerceIn(0f, 1f) to (y + dy).coerceIn(0f, 1f)
+        if (kotlin.math.hypot(points[0].first - points[1].first, points[0].second - points[1].second) < .01f) return state
+        return state.copy(strokes = state.strokes.toMutableList().apply {
+            this[selection.index] = this[selection.index].copy(points = points)
+        })
+    }
+    if (selection.kind == AnnotationHistoryKind.COMMENT) {
+        val note = state.comments[selection.index]
+        // Project the drag onto the diagonal in page units, keeping the opposite corner fixed.
+        val w = frame.right - frame.left
+        val h = (frame.bottom - frame.top) / note.pageAspect
+        val horizontal = if (corner.left) -dx else dx
+        val vertical = (if (corner.top) -dy else dy) / note.pageAspect
+        val factor = 1f + (horizontal * w + vertical * h) / (w * w + h * h)
+        val maxWidth = if (corner.left) frame.right else 1f - frame.left
+        val maxHeight = if (corner.top) frame.bottom else 1f - frame.top
+        val limit = minOf(.25f, maxWidth / note.boxWidthEm, maxHeight / note.boxHeightFraction)
+        val size = (note.fontSizeFraction * factor).coerceIn(min(.01f, limit), limit)
+        val x = if (corner.left) frame.right - size * note.boxWidthEm else frame.left
+        val y = if (corner.top) frame.bottom - size * note.boxHeightFraction else frame.top
+        val resized = note.copy(fontSizeFraction = size, anchorX = x + size * TEXT_PADDING,
+            anchorY = y + size * note.pageAspect)
+        return state.copy(comments = state.comments.toMutableList().apply { this[selection.index] = resized })
+    }
+    val minWidth = min(0.02f, frame.right - frame.left)
+    val minHeight = min(0.02f, frame.bottom - frame.top)
+    val left = if (corner.left) (frame.left + dx).coerceIn(0f, frame.right - minWidth) else frame.left
+    val top = if (corner.top) (frame.top + dy).coerceIn(0f, frame.bottom - minHeight) else frame.top
+    val right = if (corner.left) frame.right else (frame.right + dx).coerceIn(frame.left + minWidth, 1f)
+    val bottom = if (corner.top) frame.bottom else (frame.bottom + dy).coerceIn(frame.top + minHeight, 1f)
+    val index = selection.index
+    return when (selection.kind) {
+        AnnotationHistoryKind.RECT -> state.copy(rects = state.rects.toMutableList().apply {
+            this[index] = this[index].copy(left = left, top = top, right = right, bottom = bottom)
+        })
+        AnnotationHistoryKind.OVAL -> state.copy(ovals = state.ovals.toMutableList().apply {
+            this[index] = this[index].copy(left = left, top = top, right = right, bottom = bottom)
+        })
+        else -> state
+    }
+}
 
 internal fun hitTestSelection(
     pageIndex: Int,
@@ -38,6 +127,12 @@ internal fun hitTestSelection(
         val comment = state.comments[index]
         if (comment.pageIndex == pageIndex && isPointNearComment(point, comment)) {
             return AnnotationSelection(AnnotationHistoryKind.COMMENT, index)
+        }
+    }
+    for (index in state.strokes.indices.reversed()) {
+        val stroke = state.strokes[index]
+        if (stroke.pageIndex == pageIndex && isPointNearStroke(point, stroke)) {
+            return AnnotationSelection(AnnotationHistoryKind.STROKE, index)
         }
     }
     for (index in state.ovals.indices.reversed()) {
@@ -52,12 +147,7 @@ internal fun hitTestSelection(
             return AnnotationSelection(AnnotationHistoryKind.RECT, index)
         }
     }
-    for (index in state.strokes.indices.reversed()) {
-        val stroke = state.strokes[index]
-        if (stroke.pageIndex == pageIndex && isPointNearStroke(point, stroke)) {
-            return AnnotationSelection(AnnotationHistoryKind.STROKE, index)
-        }
-    }
+
     return null
 }
 
@@ -120,7 +210,7 @@ internal fun moveSelectionBy(
                     this[selection.index] = comment.copy(
                         anchorX = (comment.anchorX + deltaX).coerceIn(0f, 1f),
                         anchorY = (comment.anchorY + deltaY).coerceIn(0f, 1f)
-                    )
+                    ).fitOnPage()
                 }
             )
         }
@@ -174,7 +264,7 @@ internal fun applySelectionColor(
 ): AnnotationElementState = when (selection.kind) {
     AnnotationHistoryKind.STROKE -> state.copy(
         strokes = state.strokes.toMutableList().apply {
-            getOrNull(selection.index)?.let { this[selection.index] = it.copy(color = color.toMarkerColor()) }
+            getOrNull(selection.index)?.let { this[selection.index] = it.copy(color = if (it.isSegment) color.toOpaqueColor() else color.toMarkerColor()) }
         }
     )
     AnnotationHistoryKind.RECT -> state.copy(
@@ -217,7 +307,7 @@ internal fun applySelectionWidth(
     AnnotationHistoryKind.COMMENT -> state.copy(
         comments = state.comments.toMutableList().apply {
             getOrNull(selection.index)?.let {
-                this[selection.index] = it.copy(fontSizeFraction = commentFontSizeFromWidth(widthFraction))
+                this[selection.index] = it.copy(fontSizeFraction = commentFontSizeFromWidth(widthFraction)).fitOnPage()
             }
         }
     )
@@ -432,17 +522,18 @@ private fun distancePointToSegment(
 private fun strokeFrame(stroke: AnnotationStroke): AnnotationSelectionFrame {
     val bounds = strokeBounds(stroke)
     return selectionFrameFromBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        .copy(resizable = stroke.isSegment, endpoints = stroke.points.takeIf { stroke.isSegment })
 }
 
 private fun rectFrame(rect: AnnotationRect): AnnotationSelectionFrame =
-    selectionFrameFromBounds(rect.left, rect.top, rect.right, rect.bottom)
+    AnnotationSelectionFrame(rect.left, rect.top, rect.right, rect.bottom, rect.right, rect.top, true)
 
 private fun ovalFrame(oval: AnnotationOval): AnnotationSelectionFrame =
-    selectionFrameFromBounds(oval.left, oval.top, oval.right, oval.bottom)
+    AnnotationSelectionFrame(oval.left, oval.top, oval.right, oval.bottom, oval.right, oval.top, true)
 
 private fun commentFrame(comment: AnnotationTextDraft): AnnotationSelectionFrame {
     val bounds = commentBounds(comment)
-    return selectionFrameFromBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
+    return AnnotationSelectionFrame(bounds.left, bounds.top, bounds.right, bounds.bottom, bounds.right, bounds.top, true)
 }
 
 private fun selectionFrameFromBounds(
@@ -467,16 +558,23 @@ private fun selectionFrameFromBounds(
     )
 }
 
+private const val TEXT_PADDING = .14f
+internal const val COMMENT_LINE_HEIGHT = 1.3f
+private val AnnotationTextDraft.boxWidthEm: Float
+    get() = max(1f, widthEm + 2 * TEXT_PADDING + (if (style.italic) .22f else 0f))
+private val AnnotationTextDraft.boxHeightFraction: Float
+    get() = (1.4f + displayText.count { it == '\n' } * COMMENT_LINE_HEIGHT) * pageAspect
+
+internal fun AnnotationTextDraft.fitOnPage(): AnnotationTextDraft {
+    val size = minOf(fontSizeFraction, 1f / boxWidthEm, 1f / boxHeightFraction)
+    val left = (anchorX - size * TEXT_PADDING).coerceIn(0f, max(0f, 1f - size * boxWidthEm))
+    val top = (anchorY - size * pageAspect).coerceIn(0f, max(0f, 1f - size * boxHeightFraction))
+    return copy(fontSizeFraction = size, anchorX = left + size * TEXT_PADDING, anchorY = top + size * pageAspect)
+}
+
 private fun commentBounds(comment: AnnotationTextDraft): StrokeBounds {
-    val lines = comment.text.split("\n")
-    val lineCount = max(lines.size, 1)
-    val maxChars = max(lines.maxOfOrNull { it.length } ?: 1, 1)
-    val width = max(comment.fontSizeFraction * maxChars * 0.62f, comment.fontSizeFraction * 1.4f)
-    val height = max(comment.fontSizeFraction * lineCount * 1.3f, comment.fontSizeFraction * 1.4f)
-    return StrokeBounds(
-        left = (comment.anchorX - 0.008f).coerceIn(0f, 1f),
-        top = (comment.anchorY - comment.fontSizeFraction - 0.01f).coerceIn(0f, 1f),
-        right = (comment.anchorX + width + 0.012f).coerceIn(0f, 1f),
-        bottom = (comment.anchorY + height - comment.fontSizeFraction + 0.012f).coerceIn(0f, 1f)
-    )
+    val size = comment.fontSizeFraction
+    val left = comment.anchorX - size * TEXT_PADDING
+    val top = comment.anchorY - size * comment.pageAspect
+    return StrokeBounds(left, top, left + size * comment.boxWidthEm, top + size * comment.boxHeightFraction)
 }

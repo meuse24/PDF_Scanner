@@ -26,9 +26,9 @@ class DeletePdfPagesUseCase @Inject constructor(
         if (saveAsCopy) {
             persister.persistDerivedFrom(record, resultFile, scansDir, pageCount)
         } else {
+            repository.updatePageMetrics(record.id, pageCount, resultFile.length())
             val thumbFile = thumbnailFile(record, resultFile, saveAsCopy, scansDir)
             pdfRenderingOps.generateThumbnail(resultFile, thumbFile)
-            repository.updatePageMetrics(record.id, pageCount, resultFile.length())
         }
         return pageCount
     }

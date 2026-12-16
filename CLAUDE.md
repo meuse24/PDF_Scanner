@@ -19,7 +19,7 @@ Gezielte PDF-Tests:
 ./gradlew --% connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=info.meuse24.pdf_scanner.util.SearchableAndRoundTripInstrumentedTest
 ```
 
-Build-Umgebung: Android Studio Meerkat+, JDK 17+, `compileSdk 36.1`, Java/Kotlin toolchain 11.
+Build-Umgebung: Android Studio Meerkat+, JDK 17+, `compileSdk 37`, Gradle 9.6.0, Java/Kotlin toolchain 11.
 Release-Signierung optional (`keystore.properties` + JKS); CI läuft ohne Keystore.
 
 ADB: `C:/Users/guent/AppData/Local/Android/Sdk/platform-tools/adb.exe`
@@ -32,7 +32,7 @@ Hilt-Cache-Workaround (fehlende generierte Klassen): `./gradlew installDebug --n
 
 ## Projekt
 
-**App:** M24 PDF-Scanner („PDF Scan") | **Paket:** `info.meuse24.pdf_scanner` | **Min SDK:** 29 | **Target SDK:** 36 | **Version:** 2.8.2 (Code 18)
+**App:** M24 PDF-Scanner („PDF Scan") | **Paket:** `info.meuse24.pdf_scanner` | **Min SDK:** 29 | **Target SDK:** 36 | **Version:** 2.8.3 (Code 19)
 
 ### Schichtübersicht
 
@@ -129,25 +129,25 @@ Hilt-Cache-Workaround (fehlende generierte Klassen): `./gradlew installDebug --n
 - `AppDatabaseMigrationTest`: Room-Migrationen bis v8
 
 **PDF-Teststrategie:** Neue Bugs → Regressionstest in JVM- oder Instrumentation-Schicht; bevorzugt kleines reproduzierbares Fixture statt Fakes.
-Testabhängigkeiten: `junit:4.13.2`, `kotlinx-coroutines-test:1.10.1`, `mockito-inline:5.2.0`
+Testabhängigkeiten: `junit:4.13.2`, `kotlinx-coroutines-test:1.11.0`, `mockito-core:5.23.0`
 
 ## Tech Stack
 
 | Bibliothek | Version |
 |---|---|
-| Kotlin | 2.2.10 |
-| AGP | 9.2.1 |
-| KSP | 2.3.2 |
-| Hilt | 2.59.2 |
+| Kotlin | 2.4.10 |
+| AGP | 9.5.3 |
+| KSP | 2.3.10 |
+| Hilt | 2.60.1 |
 | Room | 2.8.4 |
-| Navigation Compose | 2.9.7 |
+| Navigation Compose | 2.10.0 |
 | ML Kit Document Scanner | 16.0.0 |
 | ML Kit Barcode Scanning | 18.3.1 (GMS unbundled) |
 | ML Kit Text Recognition (Latin) | 19.0.1 (GMS unbundled) |
 | ML Kit Text (HI/ZH/JA/KO) | 16.0.1 (GMS unbundled) |
 | ML Kit Translate | 17.0.3 (Runtime gebündelt, Sprachmodelle on-demand) |
 | PdfBox-Android | 2.0.27.0 |
-| Compose BOM | 2026.03.00 |
+| Compose BOM | 2026.08.00 |
 
 Versionen in `gradle/libs.versions.toml`. Gradle-Besonderheiten:
 - `android.disallowKotlinSourceSets=false` with `android.suppressUnsupportedOptionWarnings` (KSP + AGP 9), `ksp.workers.max=1` (KSP Worker-Race-Workaround)

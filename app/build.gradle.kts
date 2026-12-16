@@ -120,17 +120,16 @@ val hasReleaseSigning = releaseStoreFile?.exists() == true &&
 android {
     namespace = "info.meuse24.pdf_scanner"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
+        version = release(37)
     }
 
     defaultConfig {
         applicationId = "info.meuse24.pdf_scanner"
         minSdk = 29
         targetSdk = 36
-        versionCode = 18
-        versionName = "2.8.2"
+        buildConfigField("String", "AGP_VERSION", "\"${libs.versions.agp.get()}\"")
+        versionCode = 19
+        versionName = "2.8.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -309,7 +308,7 @@ dependencies {
     implementation(libs.ktor.server.sessions)
 
     testImplementation(libs.junit)
-    testImplementation("org.json:json:20240303")
+    testImplementation(libs.json.test)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.inline)
     testImplementation(libs.ktor.server.test.host)

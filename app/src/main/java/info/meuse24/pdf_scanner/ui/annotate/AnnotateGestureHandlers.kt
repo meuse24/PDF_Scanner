@@ -1,275 +1,114 @@
 package info.meuse24.pdf_scanner.ui.annotate
 
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.unit.IntSize
 import info.meuse24.pdf_scanner.ui.shared.normalizeViewportPoint
 
-internal suspend fun PointerInputScope.detectMarkGestures(
-    currentCanvasSize: () -> IntSize,
-    currentZoomScale: () -> Float,
-    currentZoomOffsetX: () -> Float,
-    currentZoomOffsetY: () -> Float,
-    currentPdfOrigin: () -> Offset,
-    currentPdfSize: () -> Size,
-    selectedPageIndex: Int,
-    currentState: () -> AnnotationElementState,
-    onStateChanged: (AnnotationElementState) -> Unit,
-    onSelectionChanged: (AnnotationSelection?) -> Unit,
-    currentStrokePoints: () -> List<Pair<Float, Float>>,
-    onStrokeChanged: (List<Pair<Float, Float>>) -> Unit,
-    onCommit: (List<Pair<Float, Float>>) -> Unit
-) {
-    awaitEachGesture {
-        var startChange: PointerInputChange? = null
-        while (startChange == null) {
-            val event = awaitPointerEvent()
-            if (hasMultiplePressedPointers(event.changes)) return@awaitEachGesture
-            startChange = event.changes.firstOrNull { !it.previousPressed && it.pressed }
-        }
-        val pointerId = startChange.id
-        val startNorm = normalizeViewportPoint(
-            startChange.position,
-            currentCanvasSize(),
-            currentZoomScale(),
-            currentZoomOffsetX(),
-            currentZoomOffsetY(),
-            currentPdfOrigin(),
-            currentPdfSize()
-        )
-        val selection = hitTestSelection(selectedPageIndex, startNorm, currentState())
-        if (selection != null) onSelectionChanged(selection)
-
-        var previousNorm = startNorm
-        var movedEnough = false
-        var cancelledByMultiTouch = false
-        while (true) {
-            val event = awaitPointerEvent()
-            if (hasMultiplePressedPointers(event.changes)) {
-                cancelledByMultiTouch = true
-                break
-            }
-            val change = event.changes.firstOrNull { it.id == pointerId } ?: break
-            if (change.previousPressed && !change.pressed) break
-            if (!change.pressed) continue
-
-            val currentNorm = normalizeViewportPoint(
-                change.position,
-                currentCanvasSize(),
-                currentZoomScale(),
-                currentZoomOffsetX(),
-                currentZoomOffsetY(),
-                currentPdfOrigin(),
-                currentPdfSize()
-            )
-            val deltaX = currentNorm.first - previousNorm.first
-            val deltaY = currentNorm.second - previousNorm.second
-            val totalX = currentNorm.first - startNorm.first
-            val totalY = currentNorm.second - startNorm.second
-            if (totalX * totalX + totalY * totalY > 0.0009f) movedEnough = true
-
-            if (movedEnough && selection != null) {
-                change.consume()
-                onStateChanged(moveSelectionBy(selection, deltaX, deltaY, currentState()))
-            } else if (selection == null) {
-                change.consume()
-                val nextStroke = if (currentStrokePoints().isEmpty()) {
-                    listOf(startNorm, currentNorm)
-                } else {
-                    currentStrokePoints() + currentNorm
-                }
-                onStrokeChanged(nextStroke)
-            }
-            previousNorm = currentNorm
-        }
-
-        if (selection == null) {
-            onSelectionChanged(null)
-            if (cancelledByMultiTouch) {
-                onStrokeChanged(emptyList())
-            } else if (movedEnough) {
-                val points = currentStrokePoints()
-                if (points.isNotEmpty()) onCommit(points)
-                onStrokeChanged(emptyList())
-            } else {
-                onCommit(listOf(startNorm))
-                onStrokeChanged(emptyList())
-            }
-        }
-    }
-}
-
-internal suspend fun PointerInputScope.detectTextGestures(
-    currentCanvasSize: () -> IntSize,
-    currentZoomScale: () -> Float,
-    currentZoomOffsetX: () -> Float,
-    currentZoomOffsetY: () -> Float,
-    currentPdfOrigin: () -> Offset,
-    currentPdfSize: () -> Size,
-    selectedPageIndex: Int,
-    currentState: () -> AnnotationElementState,
-    onStateChanged: (AnnotationElementState) -> Unit,
-    onSelectionChanged: (AnnotationSelection?) -> Unit,
-    onAddRequested: (Pair<Float, Float>) -> Unit
-) {
-    awaitEachGesture {
-        var startChange: PointerInputChange? = null
-        while (startChange == null) {
-            val event = awaitPointerEvent()
-            if (hasMultiplePressedPointers(event.changes)) return@awaitEachGesture
-            startChange = event.changes.firstOrNull { !it.previousPressed && it.pressed }
-        }
-        val pointerId = startChange.id
-        val startNorm = normalizeViewportPoint(
-            startChange.position,
-            currentCanvasSize(),
-            currentZoomScale(),
-            currentZoomOffsetX(),
-            currentZoomOffsetY(),
-            currentPdfOrigin(),
-            currentPdfSize()
-        )
-        val selection = hitTestSelection(selectedPageIndex, startNorm, currentState())
-        if (selection != null) onSelectionChanged(selection)
-
-        var previousNorm = startNorm
-        var latestNorm = startNorm
-        var movedEnough = false
-        var cancelledByMultiTouch = false
-        while (true) {
-            val event = awaitPointerEvent()
-            if (hasMultiplePressedPointers(event.changes)) {
-                cancelledByMultiTouch = true
-                break
-            }
-            val change = event.changes.firstOrNull { it.id == pointerId } ?: break
-            if (change.previousPressed && !change.pressed) break
-            if (!change.pressed) continue
-            latestNorm = normalizeViewportPoint(
-                change.position,
-                currentCanvasSize(),
-                currentZoomScale(),
-                currentZoomOffsetX(),
-                currentZoomOffsetY(),
-                currentPdfOrigin(),
-                currentPdfSize()
-            )
-            val totalX = latestNorm.first - startNorm.first
-            val totalY = latestNorm.second - startNorm.second
-            if (totalX * totalX + totalY * totalY > 0.0009f) movedEnough = true
-            if (movedEnough && selection != null) {
-                change.consume()
-                val frameDeltaX = latestNorm.first - previousNorm.first
-                val frameDeltaY = latestNorm.second - previousNorm.second
-                onStateChanged(moveSelectionBy(selection, frameDeltaX, frameDeltaY, currentState()))
-            }
-            previousNorm = latestNorm
-        }
-
-        if (!movedEnough && !cancelledByMultiTouch) {
-            if (selection != null) {
-                onSelectionChanged(selection)
-            } else {
-                onSelectionChanged(null)
-                onAddRequested(startNorm)
-            }
-        }
-    }
-}
-
-internal suspend fun PointerInputScope.detectShapeGestures(
-    currentCanvasSize: () -> IntSize,
-    currentZoomScale: () -> Float,
-    currentZoomOffsetX: () -> Float,
-    currentZoomOffsetY: () -> Float,
-    currentPdfOrigin: () -> Offset,
-    currentPdfSize: () -> Size,
+internal suspend fun PointerInputScope.detectAnnotationGestures(
     tool: AnnotateTool,
-    selectedPageIndex: Int,
+    page: Int,
+    canvasSize: () -> IntSize,
+    zoom: () -> Float,
+    pan: () -> Offset,
+    origin: () -> Offset,
+    pdfSize: () -> Size,
     currentState: () -> AnnotationElementState,
-    onStateChanged: (AnnotationElementState) -> Unit,
-    onSelectionChanged: (AnnotationSelection?) -> Unit,
-    currentDraft: () -> AnnotationShapeDraft?,
-    onDraftChanged: (AnnotationShapeDraft?) -> Unit,
-    onCommit: (AnnotationShapeDraft) -> Unit,
-    onTapCommit: (AnnotateTool, Pair<Float, Float>) -> Unit
+    currentSelection: () -> AnnotationSelection?,
+    onSelect: (AnnotationSelection?) -> Unit,
+    onEdit: (AnnotationElementState, AnnotationSelection) -> Unit,
+    onShapeEdited: (AnnotationElementState) -> Unit,
+    onStroke: (List<Pair<Float, Float>>) -> Unit,
+    onDraft: (AnnotationShapeDraft?) -> Unit,
+    onCommitStroke: (List<Pair<Float, Float>>) -> Unit,
+    onAddText: (Pair<Float, Float>) -> Unit,
+    onCommitShape: (AnnotationShapeDraft) -> Unit,
+    onTapShape: (AnnotateTool, Pair<Float, Float>) -> Unit
 ) {
+    if (tool == AnnotateTool.ZOOM) return
     awaitEachGesture {
-        var startChange: PointerInputChange? = null
-        while (startChange == null) {
-            val event = awaitPointerEvent()
-            if (hasMultiplePressedPointers(event.changes)) return@awaitEachGesture
-            startChange = event.changes.firstOrNull { !it.previousPressed && it.pressed }
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val size = pdfSize()
+        if (size.width <= 0f || size.height <= 0f || currentEvent.changes.count { it.pressed } > 1) {
+            return@awaitEachGesture
         }
-        val pointerId = startChange.id
-        val startNorm = normalizeViewportPoint(
-            startChange.position,
-            currentCanvasSize(),
-            currentZoomScale(),
-            currentZoomOffsetX(),
-            currentZoomOffsetY(),
-            currentPdfOrigin(),
-            currentPdfSize()
+        val scale = zoom()
+        val offset = pan()
+        val local = info.meuse24.pdf_scanner.ui.shared.mapViewportOffsetToCanvasOffset(
+            down.position, canvasSize(), scale, offset.x, offset.y
+        ) - origin()
+        val margin = 24.dp.toPx() / scale
+        if (local.x !in -margin..(size.width + margin) || local.y !in -margin..(size.height + margin)) {
+            return@awaitEachGesture
+        }
+        val start = normalizeViewportPoint(
+            down.position, canvasSize(), scale, offset.x, offset.y, origin(), size
         )
-        val selection = hitTestSelection(selectedPageIndex, startNorm, currentState())
-        if (selection != null) onSelectionChanged(selection)
-
-        var previousNorm = startNorm
-        var movedEnough = false
-        var cancelledByMultiTouch = false
+        val initial = currentState()
+        val active = currentSelection()
+        val corner = selectionFrame(active, initial)?.cornerAt(
+            start, size.width * scale, size.height * scale, 24.dp.toPx()
+        )
+        if (corner == null && (local.x !in 0f..size.width || local.y !in 0f..size.height)) return@awaitEachGesture
+        val selection = if (corner != null) active else hitTestSelection(page, start, initial)
+        if (selection != null) onSelect(selection)
+        var dragging = false
+        var shapeChanged = false
+        var end = start
+        val points = mutableListOf(start)
         while (true) {
             val event = awaitPointerEvent()
-            if (hasMultiplePressedPointers(event.changes)) {
-                cancelledByMultiTouch = true
-                break
+            val change = event.changes.firstOrNull { it.id == down.id }
+            if (change == null || event.changes.any { it.id != down.id && it.pressed }) {
+                if (dragging && selection != null) onEdit(initial, selection)
+                onStroke(emptyList())
+                onDraft(null)
+                return@awaitEachGesture
             }
-            val change = event.changes.firstOrNull { it.id == pointerId } ?: break
-            if (change.previousPressed && !change.pressed) break
-            if (!change.pressed) continue
-
-            val currentNorm = normalizeViewportPoint(
-                change.position,
-                currentCanvasSize(),
-                currentZoomScale(),
-                currentZoomOffsetX(),
-                currentZoomOffsetY(),
-                currentPdfOrigin(),
-                currentPdfSize()
-            )
-            val deltaX = currentNorm.first - previousNorm.first
-            val deltaY = currentNorm.second - previousNorm.second
-            val totalX = currentNorm.first - startNorm.first
-            val totalY = currentNorm.second - startNorm.second
-            if (totalX * totalX + totalY * totalY > 0.0009f) movedEnough = true
-
-            if (movedEnough && selection != null) {
+            val delta = change.position - down.position
+            if (delta.getDistance() > viewConfiguration.touchSlop) dragging = true
+            if (dragging) {
+                val dx = delta.x / (size.width * scale)
+                val dy = delta.y / (size.height * scale)
+                end = (start.first + dx).coerceIn(0f, 1f) to (start.second + dy).coerceIn(0f, 1f)
                 change.consume()
-                onStateChanged(moveSelectionBy(selection, deltaX, deltaY, currentState()))
-            } else if (selection == null) {
-                change.consume()
-                val draft = currentDraft() ?: AnnotationShapeDraft(tool, selectedPageIndex, startNorm, startNorm)
-                onDraftChanged(draft.copy(end = currentNorm))
+                when {
+                    selection != null -> {
+                        // Always use the down snapshot. Pointer events can outpace recomposition.
+                        val next = if (corner == null) moveSelectionBy(selection, dx, dy, initial)
+                            else resizeSelectionBy(selection, corner, dx, dy, initial)
+                        shapeChanged = next != initial
+                        onEdit(next, selection)
+                    }
+                    tool == AnnotateTool.MARK -> {
+                        if (points.last() != end) points.add(end)
+                        onStroke(points.toList())
+                    }
+                    tool != AnnotateTool.TEXT && tool != AnnotateTool.DATE -> onDraft(AnnotationShapeDraft(tool, page, start, end))
+                }
             }
-            previousNorm = currentNorm
+            if (!change.pressed) break
         }
-
-        if (selection == null) {
-            onSelectionChanged(null)
-            if (cancelledByMultiTouch) {
-                onDraftChanged(null)
-            } else if (movedEnough) {
-                currentDraft()?.let(onCommit)
-                onDraftChanged(null)
-            } else {
-                onTapCommit(tool, startNorm)
-                onDraftChanged(null)
+        if (selection != null && shapeChanged) {
+            onShapeEdited(initial)
+        } else if (selection == null) {
+            onSelect(null)
+            when (tool) {
+                AnnotateTool.MARK -> {
+                    onCommitStroke(points)
+                    onStroke(emptyList())
+                }
+                AnnotateTool.DATE, AnnotateTool.TEXT -> if (!dragging) onAddText(start)
+                else -> {
+                    if (dragging) onCommitShape(AnnotationShapeDraft(tool, page, start, end))
+                    else onTapShape(tool, start)
+                    onDraft(null)
+                }
             }
         }
     }
 }
-
-private fun hasMultiplePressedPointers(changes: List<PointerInputChange>): Boolean =
-    changes.count { it.pressed } > 1

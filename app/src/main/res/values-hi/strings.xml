@@ -114,7 +114,7 @@
     <string name="help_item_viewer_search">व्यूअर में दस्तावेज़ खोजें का उपयोग करके मूल PDF टेक्स्ट या सहेजा हुआ OCR टेक्स्ट खोजें। तीर अलग-अलग मिलानों के बीच ले जाते हैं। यदि टेक्स्ट नहीं है, तो पहले दस्तावेज़ कार्रवाइयों से OCR चलाएँ।</string>
     <string name="help_item_select">चेकबॉक्स पर टैप करके एक या अधिक प्रविष्टियाँ चुनें। शीर्षक पट्टी संख्या दिखाती है और सभी चुनने की सुविधा देती है।</string>
     <string name="help_item_add_document_scan">+ पर टैप करें और दस्तावेज़ स्कैन करें चुनें, ताकि सिस्टम स्कैनर से नए पेज कैप्चर किए जा सकें। सहेजने के बाद PDF अन्य दस्तावेज़ों की तरह संग्रह में दिखाई देता है।</string>
-    <string name="help_item_add_document_import">+ पर टैप करें और PDF आयात करें चुनें, ताकि सिस्टम फ़ाइल पिकर खुले। अपने डिवाइस से मौजूदा PDF चुनें; सहेजने के बाद वह संग्रह में कॉपी हो जाएगी।</string>
+    <string name="help_item_add_document_import">+ पर टैप करें और PDF आयात करें चुनें, ताकि सिस्टम फ़ाइल पिकर खुले। अपने डिवाइस से मौजूदा PDF चुनें; सहेजने के बाद वह संग्रह में कॉपी हो जाएगी।\n\nदूसरे नाम से भी समान PDF मिलने पर आप आयात रद्द कर सकते हैं या एक प्रति आयात कर सकते हैं।</string>
     <string name="help_item_share_export">साझा करें का उपयोग करके PDF अन्य ऐप्स को भेजें। निर्यात से PDF को डाउनलोड्स में कॉपी करें या OCR समीक्षा, दस्तावेज़ कार्रवाइयों या बहु-चयन से सहेजे गए OCR टेक्स्ट को TXT के रूप में सहेजें।</string>
     <string name="help_section_pdf_edit">PDF संपादित करें</string>
     <string name="help_section_pdf_pages">पेज और संरचना</string>
@@ -559,4 +559,7 @@
     <string name="ocr_export_as_file">टेक्स्ट फ़ाइल के रूप में सहेजें</string>
     <string name="ocr_export_success">डाउनलोड्स में सहेजा गया: %1$s</string>
     <string name="ocr_export_error">टेक्स्ट निर्यात विफल</string>
-    <string name="ocr_export_nothing_to_export">चुने गए किसी दस्तावेज़ में OCR टेक्स्ट नहीं है</string></resources>
+    <string name="ocr_export_nothing_to_export">चुने गए किसी दस्तावेज़ में OCR टेक्स्ट नहीं है</string>    <string name="import_duplicate_title">PDF पहले से मौजूद है</string>
+    <string name="import_duplicate_message">यह PDF “%1$s” के समान है। एक और प्रति आयात करें?</string>
+    <string name="import_duplicate_confirm">फिर भी आयात करें</string>
+</resources>

@@ -6,6 +6,7 @@ import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.font.PDFont
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
+import com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode
 import com.tom_roush.pdfbox.text.TextPosition
 import com.tom_roush.pdfbox.util.Matrix
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationOval
@@ -166,7 +167,8 @@ internal fun PdfEditor.appendAnnotationStroke(
         PDExtendedGraphicsState().apply { strokingAlphaConstant = color.alpha }
     )
     contentStream.setStrokingColor(color.redUnit, color.greenUnit, color.blueUnit)
-    contentStream.setLineWidth((displayedWidth * stroke.strokeWidthFraction).coerceIn(3f, 36f))
+    val width = displayedWidth * stroke.strokeWidthFraction
+    contentStream.setLineWidth(if (stroke.isSegment) width else width.coerceIn(3f, 36f))
     contentStream.setLineCapStyle(1)
     contentStream.setLineJoinStyle(1)
 
@@ -187,11 +189,21 @@ internal fun PdfEditor.appendAnnotationStroke(
     val first = stroke.points.first()
     val (fx, fy) = mapDisplayToPdfCoord(first.first, first.second, pageWidth, pageHeight, rotation)
     contentStream.moveTo(fx, fy)
+    val displayedHeight = if (rotation % 180 == 0) pageHeight else pageWidth
     stroke.points.drop(1).forEach { (nx, ny) ->
         val (px, py) = mapDisplayToPdfCoord(nx, ny, pageWidth, pageHeight, rotation)
         contentStream.lineTo(px, py)
     }
     contentStream.stroke()
+    // Retracing a wing in the same path can leave a gap in Android PdfRenderer.
+    val head = stroke.arrowHead(displayedWidth, displayedHeight)
+    if (head.isNotEmpty()) {
+        head.forEachIndexed { index, (nx, ny) ->
+            val (px, py) = mapDisplayToPdfCoord(nx, ny, pageWidth, pageHeight, rotation)
+            if (index == 0) contentStream.moveTo(px, py) else contentStream.lineTo(px, py)
+        }
+        contentStream.stroke()
+    }
 }
 
 internal fun PdfEditor.appendAnnotationRect(
@@ -289,8 +301,7 @@ internal fun PdfEditor.appendTextComment(
     val rawText = sanitizeCommentText(comment.text, font)
     if (rawText.isBlank()) return
 
-    val fontSizePt = (displayedWidth * comment.fontSizeFraction).coerceIn(10f, 28f)
-    val maxWidthPt = displayedWidth * 0.40f
+    val fontSizePt = displayedWidth * comment.fontSizeFraction.coerceIn(.0001f, .25f)
     val (anchorPdfX, anchorPdfY) = mapDisplayToPdfCoord(
         comment.anchorX,
         comment.anchorY,
@@ -299,29 +310,8 @@ internal fun PdfEditor.appendTextComment(
         rotation
     )
 
-    val allLines = mutableListOf<String>()
-    rawText.split("\n").forEach { paragraph ->
-        val words = paragraph.split(" ")
-        var currentLine = StringBuilder()
-        for (word in words) {
-            val testLine = if (currentLine.isEmpty()) word else "${currentLine} $word"
-            val lineWidthPt = try {
-                font.getStringWidth(testLine) / 1000f * fontSizePt
-            } catch (_: Exception) {
-                0f
-            }
-            if (lineWidthPt > maxWidthPt && currentLine.isNotEmpty()) {
-                allLines += currentLine.toString()
-                currentLine = StringBuilder(word)
-            } else {
-                currentLine = StringBuilder(testLine)
-            }
-        }
-        if (currentLine.isNotEmpty()) allLines += currentLine.toString()
-    }
-    if (allLines.isEmpty()) return
-
-    val lineHeight = fontSizePt * 1.2f
+    val allLines = rawText.lines()
+    val lineHeight = fontSizePt * 1.3f
     data class TextVecs(
         val a: Float,
         val b: Float,
@@ -349,14 +339,28 @@ internal fun PdfEditor.appendTextComment(
             PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = color.alpha }
         )
         cs.setNonStrokingColor(color.redUnit, color.greenUnit, color.blueUnit)
+        cs.setStrokingColor(color.redUnit, color.greenUnit, color.blueUnit)
         cs.setFont(font, fontSizePt)
+        val shear = if (comment.style.italic) .2f else 0f
         allLines.forEachIndexed { lineIdx, line ->
             val x = anchorPdfX + vecs.lineDX * lineIdx
             val y = anchorPdfY + vecs.lineDY * lineIdx
+            if (line.isEmpty()) return@forEachIndexed
+            if (comment.style.bold) cs.setLineWidth(fontSizePt * .035f)
             cs.beginText()
-            cs.setTextMatrix(Matrix(vecs.a, vecs.b, vecs.c, vecs.d, x, y))
+            if (comment.style.bold) cs.setRenderingMode(RenderingMode.FILL_STROKE)
+            cs.setTextMatrix(Matrix(vecs.a, vecs.b, vecs.c + shear * vecs.a, vecs.d + shear * vecs.b, x, y))
             cs.showText(line)
             cs.endText()
+            if (comment.style.underline) {
+                val length = font.getStringWidth(line) * fontSizePt / 1000f
+                val startX = x - vecs.c * fontSizePt * .12f
+                val startY = y - vecs.d * fontSizePt * .12f
+                cs.setLineWidth(fontSizePt * .055f)
+                cs.moveTo(startX, startY)
+                cs.lineTo(startX + vecs.a * length, startY + vecs.b * length)
+                cs.stroke()
+            }
         }
     }
 }

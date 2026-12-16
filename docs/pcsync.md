@@ -318,7 +318,7 @@ adb shell am start -n info.meuse24.pdf_scanner/.MainActivity
 
 Nur relevant, wenn Phase 0 einen Selector-Spin belegt **und** dieser das gesetzte `connectionIdleTimeoutSeconds` überlebt. In dieser Reihenfolge:
 
-1. **Ktor-Version prüfen** — aktuell 3.5.1 (`gradle/libs.versions.toml:33`). Changelog auf CIO-Selector-Fixes durchsehen, ggf. Patch-Update.
+1. **Ktor-Version prüfen** — aktuell 3.5.2 (`gradle/libs.versions.toml:33`). Changelog auf CIO-Selector-Fixes durchsehen, ggf. Patch-Update.
 2. **Eigener Engine-Dispatcher** — CIO über `embeddedServer(..., parentCoroutineContext = ...)` an einen dedizierten, auf 2 Threads begrenzten Executor binden. Löst den Spin nicht, begrenzt aber den Schaden auf einen Thread und entlastet den gemeinsamen `Dispatchers.Default`-Pool, der sonst auch OCR und PDF-Rendering trägt.
 3. **Engine-Wechsel auf Netty** — deutlich größerer Dependency-Fußabdruck und schlechter für die APK-Größe (siehe `apk-size-optimization-report.md`), daher letzte Option.
 

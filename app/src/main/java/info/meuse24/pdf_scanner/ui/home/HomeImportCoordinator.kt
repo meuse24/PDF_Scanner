@@ -36,8 +36,8 @@ class HomeImportCoordinator @Inject constructor(
         onStatus = onStatus
     )
 
-    suspend fun importFile(pdfUri: Uri, filename: String): Document =
-        importFileUseCase(pdfUri, filename)
+    suspend fun importFile(pdfUri: Uri, filename: String, checkDuplicates: Boolean): Document =
+        importFileUseCase(pdfUri, filename, checkDuplicates)
 
     fun shouldRequestReview(): Boolean = recordReviewPromptActionUseCase()
 

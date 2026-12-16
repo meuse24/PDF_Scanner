@@ -49,6 +49,7 @@ interface DocumentRepository {
     )
 
     suspend fun updateFileSize(id: Long, fileSize: Long)
+    /** Updates metrics after a page edit and clears stale OCR data and derived tags. */
     suspend fun updatePageMetrics(id: Long, pageCount: Int, fileSize: Long)
     suspend fun invalidateAfterAppend(id: Long, fileSize: Long, pageCount: Int)
     suspend fun updateFilenameAndPath(id: Long, filename: String, filepath: String, thumbnailPath: String?)

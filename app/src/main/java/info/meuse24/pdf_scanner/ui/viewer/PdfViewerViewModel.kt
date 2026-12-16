@@ -395,7 +395,6 @@ class PdfViewerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        super.onCleared()
         isCleared.set(true)
         cancelRenderJobs()
         searchJob?.cancel()

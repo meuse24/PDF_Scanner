@@ -4,9 +4,10 @@ import info.meuse24.pdf_scanner.domain.model.Document
 import info.meuse24.pdf_scanner.domain.pdf.PdfRenderingOps
 import info.meuse24.pdf_scanner.domain.repository.DocumentRepository
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
+import java.io.IOException
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 class ScanArtifactPersister @Inject constructor(
     private val pdfRenderingOps: PdfRenderingOps,
@@ -18,10 +19,10 @@ class ScanArtifactPersister @Inject constructor(
         pageCount: Int,
         thumbnailStrategy: ThumbnailStrategy = ThumbnailStrategy.Generate,
         transform: (Document) -> Document = { it }
-    ): Document {
-        val document = buildDocument(outputFile, scansDir, pageCount, thumbnailStrategy, transform)
-        val savedId = repository.saveScan(document)
-        return document.copy(id = savedId)
+    ): Document = withCleanupOnFailure(listOf(outputFile)) { created ->
+        val document = buildDocument(outputFile, scansDir, pageCount, thumbnailStrategy, created, transform)
+        val savedId = withContext(NonCancellable) { repository.saveScan(document) }
+        document.copy(id = savedId)
     }
 
     suspend fun persistDerivedFrom(
@@ -32,6 +33,7 @@ class ScanArtifactPersister @Inject constructor(
         thumbnailStrategy: ThumbnailStrategy = ThumbnailStrategy.Generate,
         transform: (Document) -> Document = { it }
     ): Document {
+        require(outputFile.canonicalFile != File(sourceDocument.filepath).canonicalFile)
         return persistDerived(outputFile, scansDir, pageCount, thumbnailStrategy) {
             transform(it.copy(isSearchable = sourceDocument.isSearchable))
         }
@@ -42,19 +44,38 @@ class ScanArtifactPersister @Inject constructor(
         scansDir: File,
         pageCountProvider: (File) -> Int,
         transform: (Document, File) -> Document = { document, _ -> document }
-    ): List<Document> {
+    ): List<Document> = withCleanupOnFailure(outputFiles) { created ->
         val documents = outputFiles.map { outputFile ->
             buildDocument(
                 outputFile = outputFile,
                 scansDir = scansDir,
                 pageCount = pageCountProvider(outputFile),
-                thumbnailStrategy = ThumbnailStrategy.Generate
+                thumbnailStrategy = ThumbnailStrategy.Generate,
+                created = created
             ) { document ->
                 transform(document, outputFile)
             }
         }
-        repository.saveScans(documents)
-        return documents
+        withContext(NonCancellable) { repository.saveScans(documents) }
+        documents
+    }
+
+    // The caller transfers ownership of newly generated PDFs, never the source PDF.
+    private suspend fun <T> withCleanupOnFailure(
+        outputs: List<File>,
+        persist: suspend (MutableList<File>) -> T
+    ): T {
+        val created = outputs.toMutableList()
+        try {
+            return persist(created)
+        } catch (failure: Exception) {
+            for (file in created.asReversed()) {
+                if (!file.delete() && file.exists()) {
+                    failure.addSuppressed(IOException("Could not remove ${file.name}"))
+                }
+            }
+            throw failure
+        }
     }
 
     private fun buildDocument(
@@ -62,12 +83,14 @@ class ScanArtifactPersister @Inject constructor(
         scansDir: File,
         pageCount: Int,
         thumbnailStrategy: ThumbnailStrategy,
+        created: MutableList<File>,
         transform: (Document) -> Document
     ): Document {
         val thumbnailPath = persistThumbnail(
             outputFile = outputFile,
             scansDir = scansDir,
-            thumbnailStrategy = thumbnailStrategy
+            thumbnailStrategy = thumbnailStrategy,
+            created = created
         )
         return transform(
             Document(
@@ -84,19 +107,25 @@ class ScanArtifactPersister @Inject constructor(
     private fun persistThumbnail(
         outputFile: File,
         scansDir: File,
-        thumbnailStrategy: ThumbnailStrategy
+        thumbnailStrategy: ThumbnailStrategy,
+        created: MutableList<File>
     ): String? {
         val target = File(scansDir, "${outputFile.nameWithoutExtension}.jpg")
-        return when (thumbnailStrategy) {
-            ThumbnailStrategy.Generate -> {
-                pdfRenderingOps.generateThumbnail(outputFile, target)
-                target.takeIf { it.exists() }?.absolutePath
-            }
-            is ThumbnailStrategy.CopyFromPath -> {
-                val source = thumbnailStrategy.path?.let(::File)?.takeIf { it.exists() } ?: return null
-                Files.copy(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                target.absolutePath
-            }
+        val source = when (thumbnailStrategy) {
+            is ThumbnailStrategy.CopyFromPath -> thumbnailStrategy.path?.let(::File)?.takeIf { it.isFile } ?: return null
+            ThumbnailStrategy.Generate -> null
+        }
+        if (!target.createNewFile()) return null
+        created += target
+        if (source != null) {
+            source.inputStream().use { input -> target.outputStream().use { input.copyTo(it) } }
+            return target.absolutePath
+        }
+        return if (pdfRenderingOps.generateThumbnail(outputFile, target) && target.length() > 0) {
+            target.absolutePath
+        } else {
+            if (target.delete()) created.remove(target)
+            null
         }
     }
 

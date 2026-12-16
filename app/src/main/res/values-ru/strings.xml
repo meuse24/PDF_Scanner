@@ -118,7 +118,7 @@
     <string name="help_item_viewer_search">Используйте поиск в документе в просмотрщике для поиска исходного текста PDF или сохранённого текста OCR. Стрелки переключают отдельные совпадения. Если текста нет, сначала запустите OCR из действий документа.</string>
     <string name="help_item_select">Нажмите флажок, чтобы выбрать одну или несколько записей. В заголовке отображается количество и доступно выделение всех записей.</string>
     <string name="help_item_add_document_scan">Нажмите + и выберите «Сканировать документ», чтобы снять новые страницы системным сканером. После сохранения PDF появится в архиве как обычный документ.</string>
-    <string name="help_item_add_document_import">Нажмите + и выберите «Импортировать PDF», чтобы открыть системный файловый выбор. Выберите существующий PDF на устройстве; после сохранения он будет скопирован в архив.</string>
+    <string name="help_item_add_document_import">Нажмите + и выберите «Импортировать PDF», чтобы открыть системный файловый выбор. Выберите существующий PDF на устройстве; после сохранения он будет скопирован в архив.\n\nЕсли такой же PDF уже есть в архиве, даже под другим именем, можно отменить импорт или добавить копию.</string>
     <string name="help_item_share_export">Используйте Поделиться, чтобы отправить PDF в другие приложения. Используйте Экспорт, чтобы скопировать PDF в Загрузки или сохранить сохранённый OCR-текст как TXT из проверки OCR, действий документа или множественного выбора.</string>
     <string name="help_section_pdf_edit">Редактирование PDF</string>
     <string name="help_section_pdf_pages">Страницы и структура</string>
@@ -563,4 +563,7 @@
     <string name="ocr_export_as_file">Сохранить как текстовый файл</string>
     <string name="ocr_export_success">Сохранено в Загрузки: %1$s</string>
     <string name="ocr_export_error">Не удалось экспортировать текст</string>
-    <string name="ocr_export_nothing_to_export">В выбранных документах нет OCR-текста</string></resources>
+    <string name="ocr_export_nothing_to_export">В выбранных документах нет OCR-текста</string>    <string name="import_duplicate_title">PDF уже в архиве</string>
+    <string name="import_duplicate_message">Этот PDF совпадает с «%1$s». Импортировать ещё одну копию?</string>
+    <string name="import_duplicate_confirm">Всё равно импортировать</string>
+</resources>

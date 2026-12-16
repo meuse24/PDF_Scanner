@@ -145,7 +145,6 @@ class ReorderViewModel @Inject constructor(
     fun clearError() { _error.value = null }
 
     override fun onCleared() {
-        super.onCleared()
         _pages.value.forEach { it.bitmap?.recycle() }
     }
 }

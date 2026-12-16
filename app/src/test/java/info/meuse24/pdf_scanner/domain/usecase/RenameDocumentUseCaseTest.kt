@@ -11,11 +11,31 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.doThrow
 
 class RenameDocumentUseCaseTest {
 
     @get:Rule
     val tmpFolder = TemporaryFolder()
+
+    @Test
+    fun `database failure preserves original PDF and thumbnail and releases new names`() = runTest {
+        val storage = TestStorageProvider(tmpFolder.root)
+        val dir = storage.scansDir().canonicalFile
+        val pdf = dir.resolve("old.pdf").apply { writeText("pdf") }
+        val thumb = dir.resolve("old.jpg").apply { writeText("thumb") }
+        val record = Document(1, "old", pdf.path, 0, 1, pdf.length(), thumb.path)
+        val repository = mock(DocumentRepository::class.java)
+        doThrow(IllegalStateException("write failed")).`when`(repository).updateFilenameAndPath(
+            1, "new", dir.resolve("new.pdf").path, dir.resolve("new.jpg").path
+        )
+
+        assertEquals(RenameDocumentResult.RenameFailed, RenameDocumentUseCase(repository, storage)(record, "new"))
+        assertEquals("pdf", pdf.readText())
+        assertEquals("thumb", thumb.readText())
+        assertFalse(dir.resolve("new.pdf").exists())
+        assertFalse(dir.resolve("new.jpg").exists())
+    }
 
     @Test
     fun `rename sanitizes name and keeps document in scans directory`() = runTest {

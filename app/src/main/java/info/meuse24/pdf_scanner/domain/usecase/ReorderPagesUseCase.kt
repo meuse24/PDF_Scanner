@@ -31,9 +31,9 @@ class ReorderPagesUseCase @Inject constructor(
         if (saveAsCopy) {
             persister.persistDerivedFrom(record, resultFile, scansDir)
         } else {
+            repository.updatePageMetrics(record.id, newOrder.size, resultFile.length())
             val thumbFile = File(scansDir, "${resultFile.nameWithoutExtension}.jpg")
             pdfRenderingOps.generateThumbnail(resultFile, thumbFile)
-            repository.updateFileSize(record.id, resultFile.length())
         }
     }
 }

@@ -54,6 +54,7 @@ class RoomBackupRestoreWriterInstrumentedTest {
             restoreStore = RoomBackupRestoreStore(database),
             storageProvider = object : StorageProvider {
                 override fun scansDir(): File = scansDir
+                override fun usableSpace(directory: File): Long = directory.usableSpace
                 override fun tempDir(): File = File(rootDir, "temp").apply { mkdirs() }
             },
             pdfRenderingOps = NoOpPdfRenderingOps

@@ -47,6 +47,15 @@ class ReorderPagesWorkflowTest {
     }
 
     @Test
+    fun `overwrite refreshes page metrics and invalidates OCR even with unchanged page count`() = runTest {
+        val (workflow, dao) = workflow(FakeReorderPdfEditor())
+        val result = workflow(record(5L), listOf(2, 0, 1), false, tmpFolder.root)
+
+        assertTrue(result is WorkflowResult.Success)
+        assertEquals(listOf(Triple(5L, 3, 7L)), dao.pageMetricUpdates)
+    }
+
+    @Test
     fun `ungueltige Reihenfolge liefert InvalidPageOrder`() = runTest {
         val (workflow, _) = workflow(FakeReorderPdfEditor())
 

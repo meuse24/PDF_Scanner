@@ -12,7 +12,7 @@ import info.meuse24.pdf_scanner.R
 private val fontProvider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
     providerPackage   = "com.google.android.gms",
-    certificates      = R.array.com_google_android_gms_fonts_certs
+    certificates      = R.array.scanner_google_fonts_certs
 )
 
 private val dmSans = GoogleFont("DM Sans")

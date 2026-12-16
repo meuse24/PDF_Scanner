@@ -1,5 +1,6 @@
 package info.meuse24.pdf_scanner.ui.annotate
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -14,42 +15,6 @@ import info.meuse24.pdf_scanner.domain.usecase.AnnotationOval
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationRect
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationShapeStyle
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationStroke
-
-internal fun removeLastStrokeForPage(
-    strokes: List<AnnotationStroke>,
-    pageIndex: Int
-): List<AnnotationStroke> {
-    val lastIndex = strokes.indexOfLast { it.pageIndex == pageIndex }
-    if (lastIndex < 0) return strokes
-    return strokes.toMutableList().apply { removeAt(lastIndex) }
-}
-
-internal fun removeLastRectForPage(
-    rects: List<AnnotationRect>,
-    pageIndex: Int
-): List<AnnotationRect> {
-    val lastIndex = rects.indexOfLast { it.pageIndex == pageIndex }
-    if (lastIndex < 0) return rects
-    return rects.toMutableList().apply { removeAt(lastIndex) }
-}
-
-internal fun removeLastOvalForPage(
-    ovals: List<AnnotationOval>,
-    pageIndex: Int
-): List<AnnotationOval> {
-    val lastIndex = ovals.indexOfLast { it.pageIndex == pageIndex }
-    if (lastIndex < 0) return ovals
-    return ovals.toMutableList().apply { removeAt(lastIndex) }
-}
-
-internal fun removeLastCommentForPage(
-    comments: List<AnnotationTextDraft>,
-    pageIndex: Int
-): List<AnnotationTextDraft> {
-    val lastIndex = comments.indexOfLast { it.pageIndex == pageIndex }
-    if (lastIndex < 0) return comments
-    return comments.toMutableList().apply { removeAt(lastIndex) }
-}
 
 internal fun DrawScope.drawAnnotationStrokePreview(
     stroke: AnnotationStroke,
@@ -70,6 +35,10 @@ internal fun DrawScope.drawAnnotationStrokePreview(
         moveTo(first.x, first.y)
         stroke.points.drop(1).forEach { (x, y) ->
             lineTo(pdfX + x * pdfWidth, pdfY + y * pdfHeight)
+        }
+        stroke.arrowHead(pdfWidth, pdfHeight).forEachIndexed { index, (x, y) ->
+            if (index == 0) moveTo(pdfX + x * pdfWidth, pdfY + y * pdfHeight)
+            else lineTo(pdfX + x * pdfWidth, pdfY + y * pdfHeight)
         }
     }
     drawPath(
@@ -124,6 +93,26 @@ internal fun DrawScope.drawAnnotationOvalPreview(
     }
 }
 
+// Measure once per text edit. Fixed line breaks keep the preview, resize frame and PDF in sync.
+internal fun AnnotationTextDraft.layoutText(): AnnotationTextDraft {
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 1000f }
+    val lines = mutableListOf<String>()
+    val maxWidth = 1000f * (.9f / fontSizeFraction).coerceIn(12f, 35f)
+    for (paragraph in text.replace("\t", "  ").lines()) {
+        var rest = paragraph
+        while (paint.measureText(rest) > maxWidth) {
+            val count = paint.breakText(rest, true, maxWidth, null)
+            if (count <= 0 || count >= rest.length) break
+            val split = rest.lastIndexOf(' ', count).takeIf { it > 0 } ?: count
+            lines += rest.take(split)
+            rest = rest.drop(split).trimStart()
+        }
+        lines += rest
+    }
+    return copy(displayText = lines.joinToString("\n"), widthEm = lines.maxOf { paint.measureText(it) } / 1000f)
+        .fitOnPage()
+}
+
 internal fun DrawScope.drawAnnotationTextPreview(
     comment: AnnotationTextDraft,
     pdfX: Float,
@@ -133,7 +122,7 @@ internal fun DrawScope.drawAnnotationTextPreview(
 ) {
     val anchorX = pdfX + comment.anchorX * pdfWidth
     val anchorY = pdfY + comment.anchorY * pdfHeight
-    val textSizePx = (pdfWidth * comment.fontSizeFraction).coerceIn(10f, 72f)
+    val textSizePx = pdfWidth * comment.fontSizeFraction
     val textColor = android.graphics.Color.argb(
         255,
         android.graphics.Color.red(comment.color),
@@ -143,10 +132,13 @@ internal fun DrawScope.drawAnnotationTextPreview(
     val paint = android.graphics.Paint().apply {
         color = textColor
         textSize = textSizePx
+        isFakeBoldText = comment.style.bold
+        textSkewX = if (comment.style.italic) -.2f else 0f
+        isUnderlineText = comment.style.underline
         isAntiAlias = true
     }
-    val lines = comment.text.split("\n")
-    val lineHeight = textSizePx * 1.3f
+    val lines = comment.displayText.split("\n")
+    val lineHeight = textSizePx * COMMENT_LINE_HEIGHT
     lines.forEachIndexed { index, line ->
         drawContext.canvas.nativeCanvas.drawText(line, anchorX, anchorY + lineHeight * index, paint)
     }
@@ -157,25 +149,31 @@ internal fun DrawScope.drawSelectionFramePreview(
     pdfX: Float,
     pdfY: Float,
     pdfWidth: Float,
-    pdfHeight: Float
+    pdfHeight: Float,
+    zoom: Float
 ) {
-    val topLeft = Offset(pdfX + frame.left * pdfWidth, pdfY + frame.top * pdfHeight)
-    val size = Size(
-        width = ((frame.right - frame.left) * pdfWidth).coerceAtLeast(14f),
-        height = ((frame.bottom - frame.top) * pdfHeight).coerceAtLeast(14f)
-    )
-    val handleCenter = Offset(
-        x = pdfX + frame.handleX * pdfWidth,
-        y = pdfY + frame.handleY * pdfHeight
-    )
+    val left = pdfX + frame.left * pdfWidth
+    val right = pdfX + frame.right * pdfWidth
+    val top = pdfY + frame.top * pdfHeight
+    val bottom = pdfY + frame.bottom * pdfHeight
     val accent = Color(0xFF1565C0)
-    drawRoundRect(
-        color = accent,
-        topLeft = topLeft,
-        size = size,
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
-        style = Stroke(width = 3f)
-    )
-    drawCircle(color = Color.White, radius = 9f, center = handleCenter)
-    drawCircle(color = accent, radius = 6f, center = handleCenter)
+    val unit = 1.dp.toPx() / zoom
+    if (frame.endpoints != null) {
+        frame.endpoints.forEach { (x, y) ->
+            val center = Offset(pdfX + x * pdfWidth, pdfY + y * pdfHeight)
+            drawCircle(Color.White, 7 * unit, center)
+            drawCircle(accent, 5 * unit, center)
+        }
+        return
+    }
+    val bounds = Size(right - left, bottom - top)
+    drawRect(Color.White, Offset(left, top), bounds, style = Stroke(width = 3 * unit))
+    drawRect(accent, Offset(left, top), bounds, style = Stroke(width = 1.5f * unit))
+    if (frame.resizable) {
+        ResizeCorner.entries.forEach { corner ->
+            val center = Offset(if (corner.left) left else right, if (corner.top) top else bottom)
+            drawCircle(Color.White, 7 * unit, center)
+            drawCircle(accent, 5 * unit, center)
+        }
+    }
 }

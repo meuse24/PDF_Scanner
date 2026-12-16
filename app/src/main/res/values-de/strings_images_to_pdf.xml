@@ -12,7 +12,7 @@
     <string name="images_to_pdf_layout_two">2/Seite</string>
     <string name="images_to_pdf_layout_four">4/Seite</string>
     <string name="images_to_pdf_page_setup_label">Seiteneinrichtung</string>
-    <string name="images_to_pdf_page_size_max_label">Maximale Groesse</string>
+    <string name="images_to_pdf_page_size_max_label">Maximale Größe</string>
     <string name="images_to_pdf_page_size_a5">A5</string>
     <string name="images_to_pdf_page_size_a4">A4</string>
     <string name="images_to_pdf_page_size_a3">A3</string>

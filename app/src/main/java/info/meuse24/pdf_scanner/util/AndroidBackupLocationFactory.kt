@@ -3,6 +3,7 @@ package info.meuse24.pdf_scanner.util
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,10 +27,10 @@ class AndroidBackupLocationFactory @Inject constructor(
     private val resolver: ContentResolver get() = context.contentResolver
 
     override fun exportTarget(locationToken: String): BackupExportTarget =
-        SafBackupExportTarget(resolver, Uri.parse(locationToken))
+        SafBackupExportTarget(resolver, locationToken.toUri())
 
     override fun importSource(locationToken: String): BackupImportSource =
-        SafBackupImportSource(resolver, Uri.parse(locationToken))
+        SafBackupImportSource(resolver, locationToken.toUri())
 }
 
 private class SafBackupExportTarget(

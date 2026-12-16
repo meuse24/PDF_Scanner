@@ -3,6 +3,10 @@ package info.meuse24.pdf_scanner.ui.home
 import android.content.ClipData
 import android.content.Intent
 import android.content.res.Resources
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -52,6 +56,24 @@ internal fun HomeImportOverlays(
     val actionShareTextLabel = stringResource(R.string.action_share_text)
     val ocrCopiedMessage = stringResource(R.string.ocr_copied)
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    viewModel.duplicateImport.collectAsStateWithLifecycle().value?.let { duplicate ->
+        AlertDialog(
+            onDismissRequest = { viewModel.resolveDuplicate(false) },
+            title = { Text(stringResource(R.string.import_duplicate_title)) },
+            text = { Text(stringResource(R.string.import_duplicate_message, duplicate.existingName)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.resolveDuplicate(true) }) {
+                    Text(stringResource(R.string.import_duplicate_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.resolveDuplicate(false) }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
 
     if (showAddSheet) {
         HomeAddDocumentSheet(

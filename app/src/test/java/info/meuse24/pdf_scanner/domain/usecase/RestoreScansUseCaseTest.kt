@@ -39,6 +39,20 @@ class RestoreScansUseCaseTest {
     }
 
     @Test
+    fun `a completed purge cannot be reported as a successful restore`() = runTest {
+        val dao = RestoreFakeTrashDao(emptyList())
+        val restore = RestoreScansUseCase(
+            TrashRepository(dao), RestoreFakeDocumentRepository(), RestoreFakeFolderRepository(emptySet())
+        )
+        try {
+            restore(listOf(9L))
+            fail("Expected RestoreMissingFileException")
+        } catch (_: RestoreMissingFileException) {
+            assertEquals(emptyList<Long>(), dao.restoredIds)
+        }
+    }
+
+    @Test
     fun `missing file fails before restore`() = runTest {
         val dao = RestoreFakeTrashDao(records = listOf(scanRecord(1L, "missing.pdf")))
         val useCase = RestoreScansUseCase(

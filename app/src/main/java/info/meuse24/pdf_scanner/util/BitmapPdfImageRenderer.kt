@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.core.graphics.scale
 import dagger.hilt.android.qualifiers.ApplicationContext
 import info.meuse24.pdf_scanner.domain.pdf.PdfImageRenderer
 import java.io.ByteArrayOutputStream
@@ -78,11 +79,10 @@ class BitmapPdfImageRenderer @Inject constructor(
     private fun Bitmap.scaleDownTo(maxDimension: Int): Bitmap {
         val largestSide = max(width, height)
         if (largestSide <= maxDimension) return this
-        val scale = maxDimension.toFloat() / largestSide
-        return Bitmap.createScaledBitmap(
-            this,
-            (width * scale).toInt().coerceAtLeast(1),
-            (height * scale).toInt().coerceAtLeast(1),
+        val ratio = maxDimension.toFloat() / largestSide
+        return scale(
+            (width * ratio).toInt().coerceAtLeast(1),
+            (height * ratio).toInt().coerceAtLeast(1),
             true
         )
     }

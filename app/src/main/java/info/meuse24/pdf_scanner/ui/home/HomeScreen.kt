@@ -3,6 +3,7 @@ package info.meuse24.pdf_scanner.ui.home
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -138,7 +139,7 @@ fun HomeScreen(
             clipboard.setClipEntry(ClipData.newPlainText("", request.prompt).toClipEntry())
             viewModel.onAiPromptCopied()
             runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.chatbotUrl)))
+                context.startActivity(Intent(Intent.ACTION_VIEW, request.chatbotUrl.toUri()))
             }
             snackbarHostState.showSnackbar(aiPromptCopiedMessage)
         }

@@ -32,7 +32,7 @@
     <string name="settings_archive_title">Archive</string>
     <string name="settings_default_sort_order_label">Default sort order</string>
     <string name="settings_trash_undo_duration_label">Trash undo message duration</string>
-    <string name="settings_trash_undo_duration_seconds">%1$d seconds</string>
+    <string name="settings_trash_undo_duration_seconds">%1$d s</string>
     <string name="settings_more_coming">More settings will be added here.</string>
     <string name="theme_mode_system">System</string>
     <string name="theme_mode_light">Light</string>
@@ -74,7 +74,7 @@
     <string name="scan_filename_default">Scan_%1$s</string>
     <string name="import_filename_default">Imported_%1$s</string>
     <string name="dialog_filename_label">File name</string>
-    <string name="dialog_scan_page_count">%1$d pages scanned</string>
+    <string name="dialog_scan_page_count">Pages scanned: %1$d</string>
     <string name="dialog_import_selected_file">Selected file: %1$s</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
@@ -136,7 +136,7 @@
     <string name="help_item_viewer_search">Use Search document in the viewer to find native PDF text or stored OCR text. The arrows move between individual matches. If no text is available, run OCR from the document actions first.</string>
     <string name="help_item_select">Tap the checkbox to select one or more entries. The title bar shows the count and lets you select all.</string>
     <string name="help_item_add_document_scan">Tap + and choose Scan document to capture new pages with the system scanner. After saving, the PDF appears in your archive like any other document.</string>
-    <string name="help_item_add_document_import">Tap + and choose Import PDF to open the system file picker. Select an existing PDF from your device; after saving, it is copied into the archive.</string>
+    <string name="help_item_add_document_import">Tap + and choose Import PDF to open the system file picker. Select an existing PDF from your device; after saving, it is copied into the archive.\n\nIf the archive contains an identical PDF, even under a different name, you can cancel or import a copy.</string>
     <string name="help_item_share_export">Use Share to send PDFs to other apps. Use Export to copy PDFs to Downloads, or export stored OCR text as TXT from OCR Review, document actions, or multi-select.</string>
     <string name="help_section_pdf_edit">Edit PDFs</string>
     <string name="help_section_pdf_pages">Pages and structure</string>
@@ -231,7 +231,7 @@
     <string name="searchable_failed">Failed to create searchable PDF</string>
     <string name="searchable_nothing_to_do">Selected PDFs are already searchable</string>
     <string name="searchable_unsupported_script">Searchable PDF is not supported for Arabic, Chinese, Japanese, or Korean. Use “Extract Text” to index the content for in-app search.</string>
-    <string name="searchable_blank_ocr_warning">OCR complete, but no text was recognized for %1$d document(s). Try selecting the language manually for better results.</string>
+    <string name="searchable_blank_ocr_warning">Documents with no recognized text: %1$d. Try choosing the OCR language manually.</string>
     <string name="searchable_badge">Searchable</string>
 
     <string name="info_section_credits">Credits</string>
@@ -251,9 +251,9 @@
     <string name="merge_filename_default">Merged_%1$s</string>
     <!-- Split -->
     <string name="split_screen_title">Split PDF</string>
-    <string name="split_preview">Creates %1$d parts: %2$s</string>
+    <string name="split_preview">Parts to create: %1$d (%2$s)</string>
     <string name="split_confirm">Split</string>
-    <string name="split_success">PDF split into %1$d parts</string>
+    <string name="split_success">PDF split successfully. Parts created: %1$d</string>
     <string name="split_error">Error splitting PDF</string>
     <string name="split_no_points">Select at least one split point</string>
     <string name="action_split">Split pages</string>
@@ -312,7 +312,7 @@
     <string name="help_item_edit_copy">Rotate, reorder, and delete pages can either replace the original PDF or save the result as a copy.</string>
     <string name="help_item_page_numbers">Choose Add page numbers to create a new PDF copy using the position and format configured in Settings.</string>
     <string name="help_item_watermark">Choose Add text watermark to place custom text diagonally across every page in a new PDF copy.</string>
-    <string name="overlay_document_info">%1$d pages</string>
+    <string name="overlay_document_info">Pages: %1$d</string>
     <string name="page_numbers_screen_title">Page numbers</string>
     <string name="page_numbers_description">Add page numbers to this PDF</string>
     <string name="page_numbers_details">The app creates a new PDF copy and adds page numbers using the position and format selected in Settings. Existing content and OCR text stay untouched.</string>
@@ -483,7 +483,7 @@
     <string name="filter_tag_bank">Bank</string>
     <string name="filter_tag_delivery">Delivery notes</string>
     <string name="settings_retro_tag_action">Tag existing documents now</string>
-    <string name="settings_retro_tag_done">%1$d documents tagged</string>
+    <string name="settings_retro_tag_done">Documents tagged: %1$d</string>
     <string name="ocr_export_as_file">Save as text file</string>
     <string name="ocr_export_success">Saved to Downloads: %1$s</string>
     <string name="ocr_export_error">Text export failed</string>
@@ -537,7 +537,7 @@
     <string name="sheet_section_export">Export &amp; Convert</string>
     <string name="help_section_archive_search">Archive &amp; Search</string>
     <!-- PDF Action Bottom Sheet: document header -->
-    <string name="sheet_header_meta">%1$d pages · %2$s</string>
+    <string name="sheet_header_meta">Pages: %1$d · %2$s</string>
     <!-- Bulk action bar: compact labels -->
     <string name="label_bulk_share">Share</string>
     <string name="label_bulk_export">Export</string>
@@ -589,6 +589,9 @@
     <string name="help_item_rename">Choose Rename PDF to give a document a new name. The file name must be unique in the archive. The .pdf extension is added automatically.</string>
 
     <!-- Images to PDF -->
+    <string name="import_duplicate_title">PDF already in archive</string>
+    <string name="import_duplicate_message">This PDF is identical to “%1$s”. Import another copy?</string>
+    <string name="import_duplicate_confirm">Import anyway</string>
 </resources>
 
 

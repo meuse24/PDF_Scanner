@@ -36,6 +36,7 @@ import java.io.File
 internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean) -> Unit)?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val missingFileMessage = stringResource(R.string.pdf_viewer_file_missing)
     val chooserTitle = stringResource(R.string.share_pdf_title)
     val fallbackTitle = stringResource(R.string.reader_pdf_title)
     val noLinkHandler = stringResource(R.string.reader_link_unavailable)
@@ -87,7 +88,7 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
                             } catch (_: Exception) {
-                                snackbar.showSnackbar(context.getString(R.string.pdf_viewer_file_missing))
+                                snackbar.showSnackbar(missingFileMessage)
                             }
                         }
                     }) { Icon(Icons.Default.Share, stringResource(R.string.cd_share)) }

@@ -20,13 +20,18 @@ import info.meuse24.pdf_scanner.data.local.AppDatabase
 import info.meuse24.pdf_scanner.data.local.ScanDao
 import info.meuse24.pdf_scanner.domain.model.Document
 import info.meuse24.pdf_scanner.data.repository.ScanRepository
+import info.meuse24.pdf_scanner.domain.usecase.DuplicatePdfException
+import info.meuse24.pdf_scanner.domain.usecase.StrokeKind
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationOval
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationRect
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationShapeStyle
 import info.meuse24.pdf_scanner.domain.usecase.AnnotationText
+import info.meuse24.pdf_scanner.domain.usecase.AnnotationTextStyle
 import info.meuse24.pdf_scanner.domain.usecase.ImagePageLayout
 import info.meuse24.pdf_scanner.domain.usecase.ImagePdfOptions
 import info.meuse24.pdf_scanner.domain.usecase.ImportFileUseCase
+import info.meuse24.pdf_scanner.domain.usecase.RenameDocumentResult
+import info.meuse24.pdf_scanner.domain.usecase.RenameDocumentUseCase
 import info.meuse24.pdf_scanner.domain.usecase.HighlightRect
 import info.meuse24.pdf_scanner.domain.usecase.RedactionRect
 import info.meuse24.pdf_scanner.util.AndroidResourceProvider
@@ -97,6 +102,37 @@ class ImportAndPdfEditorInstrumentedTest {
             assertTrue(it.width in 1..96)
             assertTrue(it.height in 1..96)
         }
+    }
+
+    @Test
+    fun renameUpdatesRoomAndBothFiles() = runBlocking {
+        val source = createPdf(
+            File(scansDir, "androidtest_rename_source.pdf"),
+            listOf(TestPage(width = 401f, height = 601f))
+        )
+        val record = createImportFileUseCase()(fileProviderUri(source), "androidtest_old")
+        val rename = RenameDocumentUseCase(ScanRepository(scanDao), storageProvider)
+        assertEquals(RenameDocumentResult.Success("androidtest_new"), rename(record, "androidtest_new"))
+        val updated = scanDao.getAllScans().first().single()
+        assertEquals("androidtest_new", updated.filename)
+        assertEquals(1, pdfEditor.getPageCount(File(updated.filepath)))
+        assertTrue(File(requireNotNull(updated.thumbnailPath)).length() > 0)
+        assertFalse(File(record.filepath).exists())
+        assertFalse(File(requireNotNull(record.thumbnailPath)).exists())
+    }
+
+    @Test
+    fun duplicateImportChecksBytesAndCleansUp() = runBlocking {
+        val source = createPdf(File(scansDir, "androidtest_original.pdf"), listOf(TestPage(400f, 600f)))
+        val uri = fileProviderUri(source)
+        val import = createImportFileUseCase()
+        val first = import(uri, "androidtest_first", checkDuplicates = true)
+        val error = runCatching { import(uri, "androidtest_second", checkDuplicates = true) }.exceptionOrNull()
+        assertEquals(first.filename, (error as DuplicatePdfException).existingName)
+        assertFalse(File(scansDir, "androidtest_second.pdf").exists())
+        assertEquals(1, scanDao.getAllScans().first().size)
+        import(uri, "androidtest_second")
+        assertEquals(2, scanDao.getAllScans().first().size)
     }
 
     @Test
@@ -183,6 +219,21 @@ class ImportAndPdfEditorInstrumentedTest {
     }
 
     @Test
+    fun formattedTextStaysExtractableAndRendersAtChosenSize() {
+        val input = createPdf(File(scansDir, "androidtest_note.pdf"),
+            listOf(TestPage(width = 500f, height = 500f, drawMarker = false)))
+        val note = AnnotationText(0, .1f, .5f, "Hello", .12f, style = AnnotationTextStyle(true, true, true))
+        val output = pdfEditor.applyAnnotations(input, scansDir, emptyList(), emptyList(), emptyList(), listOf(note))
+        assertTrue(extractPdfText(output).contains("Hello"))
+        (pdfEditor.renderPageThumbnail(output, 0, 500) as android.graphics.Bitmap).useBitmap { bitmap ->
+            // 60 pt lettering has ink above the old 28 pt limit and a line below the baseline.
+            fun dark(x: Int, y: Int) = android.graphics.Color.red(bitmap.getPixel(x, y)) < 150
+            assertTrue((200..217).any { y -> (50..200).any { x -> dark(x, y) } })
+            assertTrue((255..260).any { y -> (55..160).all { x -> dark(x, y) } })
+        }
+    }
+
+    @Test
     fun applyAnnotationsAddsExtractableCommentTextOnRotatedPage() {
         val input = createPdf(
             File(scansDir, "androidtest_annotate_source.pdf"),
@@ -217,6 +268,23 @@ class ImportAndPdfEditorInstrumentedTest {
 
         val extractedText = extractPdfText(annotated)
         assertTrue(extractedText.contains("Comment 270"))
+    }
+
+    @Test
+    fun arrowAndLineRenderWithDistinctHeads() {
+        val input = createPdf(File(scansDir, "androidtest_lines.pdf"),
+            listOf(TestPage(width = 500f, height = 700f, drawMarker = false)))
+        fun segment(y: Float, kind: StrokeKind) = info.meuse24.pdf_scanner.domain.usecase.AnnotationStroke(
+            listOf(.2f to y, .8f to y), 0, .04f, android.graphics.Color.BLACK, kind)
+        val output = pdfEditor.applyAnnotations(input = input, outputDir = scansDir,
+            strokes = listOf(segment(.3f, StrokeKind.ARROW), segment(.7f, StrokeKind.LINE)),
+            rects = emptyList(), ovals = emptyList(), comments = emptyList())
+        val bitmap = pdfEditor.renderPageThumbnail(output, 0, 700) as android.graphics.Bitmap
+        bitmap.useBitmap {
+            assertFalse(isMostlyWhite(pixelAtNormalized(it, .69f, .343f)))
+            assertTrue(isMostlyWhite(pixelAtNormalized(it, .69f, .743f)))
+            assertFalse(isMostlyWhite(pixelAtNormalized(it, .5f, .7f)))
+        }
     }
 
     @Test

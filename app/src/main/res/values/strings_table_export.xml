@@ -2,7 +2,7 @@
 <resources>
     <string name="table_extraction_no_table">No page contains a reliable table structure</string>
     <string name="table_extraction_error">Table extraction failed</string>
-    <string name="table_export_save_success">%1$d file(s) saved to Downloads</string>
+    <string name="table_export_save_success">Files saved to Downloads: %1$d</string>
     <string name="table_export_save_error">Saving the table failed</string>
     <string name="table_export_share_error">Preparing the table for sharing failed</string>
     <string name="table_export_page_tab">Page %1$d</string>

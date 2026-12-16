@@ -112,7 +112,7 @@
     <string name="help_item_viewer_search">在查看器中使用搜索文档可查找原生 PDF 文本或已保存的 OCR 文本。箭头可在各个匹配项之间切换。若没有文本，请先在文档操作中运行 OCR。</string>
     <string name="help_item_select">点击复选框即可选择一个或多个条目。标题栏会显示数量，并支持全选。</string>
     <string name="help_item_add_document_scan">点击 + 并选择“扫描文档”，即可使用系统扫描器采集新页面。保存后，PDF 会像其他文档一样出现在归档中。</string>
-    <string name="help_item_add_document_import">点击 + 并选择“导入 PDF”，即可打开系统文件选择器。从设备中选择现有 PDF；保存后，它会被复制到归档中。</string>
+    <string name="help_item_add_document_import">点击 + 并选择“导入 PDF”，即可打开系统文件选择器。从设备中选择现有 PDF；保存后，它会被复制到归档中。\n\n如果已有相同的 PDF，即使文件名不同，也可选择取消或导入副本。</string>
     <string name="help_item_share_export">使用分享可将 PDF 发送到其他应用。使用导出可将 PDF 复制到下载目录，也可在 OCR 审核、文档操作或多选中将已保存的 OCR 文本导出为 TXT。</string>
     <string name="help_section_pdf_edit">编辑 PDF</string>
     <string name="help_section_pdf_pages">页面与结构</string>
@@ -557,4 +557,7 @@
     <string name="ocr_export_as_file">另存为文本文件</string>
     <string name="ocr_export_success">已保存到下载目录：%1$s</string>
     <string name="ocr_export_error">文本导出失败</string>
-    <string name="ocr_export_nothing_to_export">所选文档没有 OCR 文本</string></resources>
+    <string name="ocr_export_nothing_to_export">所选文档没有 OCR 文本</string>    <string name="import_duplicate_title">PDF 已存在</string>
+    <string name="import_duplicate_message">此 PDF 与“%1$s”完全相同。是否再导入一份？</string>
+    <string name="import_duplicate_confirm">仍然导入</string>
+</resources>

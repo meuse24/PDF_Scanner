@@ -55,6 +55,7 @@ class LocalSyncRoutingTest {
 
     private fun testStorageProvider(): StorageProvider = object : StorageProvider {
         override fun scansDir(): File = temporaryFolder.newFolder("scans-${System.nanoTime()}")
+        override fun usableSpace(directory: File): Long = directory.usableSpace
         override fun tempDir(): File = temporaryFolder.newFolder("temp-${System.nanoTime()}")
     }
 

@@ -101,5 +101,6 @@ class TestStorageProvider(
 ) : StorageProvider {
     override fun scansDir(): File = File(rootDir, "scans").apply { mkdirs() }
 
+    override fun usableSpace(directory: File): Long = directory.usableSpace
     override fun tempDir(): File = File(rootDir, "temp").apply { mkdirs() }
 }

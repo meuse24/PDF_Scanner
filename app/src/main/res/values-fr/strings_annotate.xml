@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="annotate_tool_line">Ligne</string>
+    <string name="annotate_tool_arrow">Flèche</string>
+    <string name="annotate_tool_date">Tampon dateur</string>
+    <string name="annotate_duplicate">Dupliquer</string>
+    <string name="annotate_redo">Rétablir</string>
+    <string name="annotate_text_format">Mise en forme</string>
+    <string name="annotate_text_bold">Gras</string>
+    <string name="annotate_text_italic">Italique</string>
+    <string name="annotate_text_underline">Souligné</string>
     <string name="action_annotate_pdf">Annoter le PDF</string>
     <string name="annotate_screen_title">Annoter le PDF</string>
     <string name="annotate_description">Ajoutez des marques, des formes et des notes à ce PDF</string>
-    <string name="annotate_details">Utilisez les outils d’annotation pour ajouter des marques à main levée, des rectangles, des ovales et des notes de texte. Avant l’enregistrement, vous pouvez sélectionner les annotations existantes pour les déplacer, changer leur couleur, ajuster leur taille, les modifier ou les supprimer. Les PDF consultables proposent aussi l’alignement pour accrocher les marques aux lignes de texte détectées. Le mode Zoom aide au placement précis. Le résultat est enregistré comme une nouvelle copie annotée du PDF.</string>
+    <string name="annotate_details">Touchez une forme. Faites glisser un coin bleu pour la redimensionner ou le centre pour la déplacer.\n\nUtilisez les outils d’annotation pour ajouter des marques à main levée, des rectangles, des ovales et des notes de texte. Avant l’enregistrement, vous pouvez sélectionner les annotations existantes pour les déplacer, changer leur couleur, ajuster leur taille, les modifier ou les supprimer. Les PDF consultables proposent aussi l’alignement pour accrocher les marques aux lignes de texte détectées. Le mode Zoom aide au placement précis. Le résultat est enregistré comme une nouvelle copie annotée du PDF.\n\nTracez une ligne ou une flèche et ajustez les extrémités bleues. Choisissez Tampon dateur puis touchez la page pour insérer la date du jour en texte modifiable. Utilisez les coins pour la taille et Aa pour le style. Sélectionnez un objet pour le dupliquer. Pour le texte, ouvrez ⋮. Utilisez ⋮ → Rétablir pour rétablir une modification annulée sur cette page.</string>
     <string name="annotate_apply">Enregistrer les annotations</string>
     <string name="annotate_mode_mark">Marquer</string>
     <string name="annotate_mode_write">Écrire</string>
@@ -50,5 +59,5 @@
     <string name="annotate_page_next_short">Suivant</string>
     <string name="annotate_no_items">Ajoutez d’abord au moins une annotation</string>
     <string name="annotate_error">Erreur lors de l’ajout des annotations</string>
-    <string name="help_item_annotate_pdf">Choisissez Annoter le PDF pour relire un document avec des marques à main levée, des rectangles, des ovales et des notes de texte. Touchez une annotation existante pour la sélectionner, la déplacer, changer sa couleur, ajuster sa taille, la modifier ou la supprimer avant l’enregistrement. Les PDF consultables proposent aussi l’alignement pour marquer au plus près du texte détecté. Utilisez Zoom pour un placement précis.</string>
+    <string name="help_item_annotate_pdf">Choisissez Annoter le PDF pour relire un document avec des marques à main levée, des rectangles, des ovales et des notes de texte. Touchez une annotation existante pour la sélectionner, la déplacer, changer sa couleur, ajuster sa taille, la modifier ou la supprimer avant l’enregistrement. Les PDF consultables proposent aussi l’alignement pour marquer au plus près du texte détecté. Utilisez Zoom pour un placement précis.\n\nTracez une ligne ou une flèche et ajustez les extrémités bleues. Choisissez Tampon dateur puis touchez la page pour insérer la date du jour en texte modifiable. Utilisez les coins pour la taille et Aa pour le style. Sélectionnez un objet pour le dupliquer. Pour le texte, ouvrez ⋮. Utilisez ⋮ → Rétablir pour rétablir une modification annulée sur cette page.</string>
 </resources>

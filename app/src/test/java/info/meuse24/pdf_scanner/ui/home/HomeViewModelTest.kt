@@ -246,6 +246,32 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `duplicate import can be cancelled or explicitly retried`() = runTest(testDispatcher) {
+        val uri = mock(Uri::class.java)
+        val copy = Document(42L, "Copy", "copy.pdf", 0L, 1, 120L)
+        `when`(importFileUseCase(uri, "Copy", true)).thenAnswer {
+            throw info.meuse24.pdf_scanner.domain.usecase.DuplicatePdfException("Original")
+        }
+        `when`(importFileUseCase(uri, "Copy", false)).thenReturn(copy)
+        val viewModel = buildViewModel()
+        viewModel.importFile(uri, "Copy")
+        advanceUntilIdle()
+        assertEquals("Original", viewModel.duplicateImport.value?.existingName)
+        viewModel.resolveDuplicate(false)
+        advanceUntilIdle()
+        assertNull(viewModel.duplicateImport.value)
+        assertNull(viewModel.addedDocumentScrollRequest.value)
+
+        viewModel.importFile(uri, "Copy")
+        advanceUntilIdle()
+        viewModel.resolveDuplicate(true)
+        advanceUntilIdle()
+        assertNull(viewModel.duplicateImport.value)
+        assertEquals(42L, viewModel.addedDocumentScrollRequest.value?.documentId)
+        assertNull(viewModel.messageUiState.value.error)
+    }
+
+    @Test
     fun `importFile requests one scroll to the added document`() = runTest(testDispatcher) {
         val uri = mock(Uri::class.java)
         val importedDocument = Document(
@@ -256,7 +282,7 @@ class HomeViewModelTest {
             pageCount = 1,
             fileSize = 10L
         )
-        `when`(importFileUseCase(uri, "New document")).thenReturn(importedDocument)
+        `when`(importFileUseCase(uri, "New document", checkDuplicates = true)).thenReturn(importedDocument)
         val viewModel = buildViewModel()
 
         viewModel.importFile(uri, "New document")

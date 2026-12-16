@@ -44,7 +44,7 @@ class RestoreBackupUseCaseTest {
     private val dispatcher = StandardTestDispatcher()
     private val codec = TinkBackupArchiveCodec(DeterministicRestoreKeyDeriver())
     private val payloadWriter = BackupZipPayloadWriter()
-    private val stagingReader = BackupZipStagingReader()
+    private val stagingReader = BackupZipStagingReader { it.usableSpace }
     private val passphrase = "correct horse battery"
 
     private fun useCase(

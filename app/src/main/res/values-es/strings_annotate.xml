@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="annotate_tool_line">Línea</string>
+    <string name="annotate_tool_arrow">Flecha</string>
+    <string name="annotate_tool_date">Sello de fecha</string>
+    <string name="annotate_duplicate">Duplicar</string>
+    <string name="annotate_redo">Rehacer</string>
+    <string name="annotate_text_format">Formato de texto</string>
+    <string name="annotate_text_bold">Negrita</string>
+    <string name="annotate_text_italic">Cursiva</string>
+    <string name="annotate_text_underline">Subrayado</string>
     <string name="action_annotate_pdf">Anotar PDF</string>
     <string name="annotate_screen_title">Anotar PDF</string>
     <string name="annotate_description">Añade marcas, formas y notas a este PDF</string>
-    <string name="annotate_details">Usa las herramientas de anotación para añadir marcas a mano alzada, rectángulos, óvalos y notas de texto. Antes de guardar, puedes seleccionar anotaciones existentes para moverlas, cambiar su color, ajustar su tamaño, editarlas o eliminarlas. Los PDF con texto también ofrecen Ajuste para alinear las marcas a las líneas detectadas. El modo Zoom ayuda con una colocación precisa. El resultado se guarda como una nueva copia anotada.</string>
+    <string name="annotate_details">Toca una forma. Arrastra una esquina azul para cambiar su tamaño o el centro para moverla.\n\nUsa las herramientas de anotación para añadir marcas a mano alzada, rectángulos, óvalos y notas de texto. Antes de guardar, puedes seleccionar anotaciones existentes para moverlas, cambiar su color, ajustar su tamaño, editarlas o eliminarlas. Los PDF con texto también ofrecen Ajuste para alinear las marcas a las líneas detectadas. El modo Zoom ayuda con una colocación precisa. El resultado se guarda como una nueva copia anotada.\n\nArrastra para dibujar una línea o flecha y ajusta los extremos azules. Elige Sello de fecha y toca la página para insertar la fecha de hoy como texto editable. Ajusta el tamaño con las esquinas y el formato con Aa. Selecciona un objeto para duplicarlo. Para texto, abre ⋮. Usa ⋮ → Rehacer para recuperar un cambio deshecho en esta página.</string>
     <string name="annotate_apply">Guardar anotaciones</string>
     <string name="annotate_mode_mark">Marcar</string>
     <string name="annotate_mode_write">Escribir</string>
@@ -50,5 +59,5 @@
     <string name="annotate_page_next_short">Siguiente</string>
     <string name="annotate_no_items">Añade primero al menos una anotación</string>
     <string name="annotate_error">Error al añadir anotaciones</string>
-    <string name="help_item_annotate_pdf">Elige Anotar PDF para revisar un documento con marcas a mano alzada, rectángulos, óvalos y notas de texto. Toca una anotación existente para seleccionarla, moverla, cambiar su color, ajustar su tamaño, editarla o eliminarla antes de guardar. Los PDF con texto también ofrecen Ajuste para alinear las marcas al texto detectado. Usa Zoom para colocar todo con precisión.</string>
+    <string name="help_item_annotate_pdf">Elige Anotar PDF para revisar un documento con marcas a mano alzada, rectángulos, óvalos y notas de texto. Toca una anotación existente para seleccionarla, moverla, cambiar su color, ajustar su tamaño, editarla o eliminarla antes de guardar. Los PDF con texto también ofrecen Ajuste para alinear las marcas al texto detectado. Usa Zoom para colocar todo con precisión.\n\nArrastra para dibujar una línea o flecha y ajusta los extremos azules. Elige Sello de fecha y toca la página para insertar la fecha de hoy como texto editable. Ajusta el tamaño con las esquinas y el formato con Aa. Selecciona un objeto para duplicarlo. Para texto, abre ⋮. Usa ⋮ → Rehacer para recuperar un cambio deshecho en esta página.</string>
 </resources>

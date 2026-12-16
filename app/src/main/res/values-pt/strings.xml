@@ -76,11 +76,13 @@
     <string name="confirm_delete_single">Excluir %1$s?</string>
     <plurals name="confirm_delete_multi">
         <item quantity="one">Excluir %1$d documento?</item>
+        <item quantity="many">Excluir %1$d documentos?</item>
         <item quantity="other">Excluir %1$d documentos?</item>
     </plurals>
     <string name="selection_count_fraction">%1$d/%2$d</string>
     <plurals name="selection_count">
         <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
         <item quantity="other">%1$d selecionados</item>
     </plurals>
     <string name="action_select_all">Selecionar tudo</string>
@@ -114,7 +116,7 @@
     <string name="help_item_viewer_search">Use Pesquisar no documento no visualizador para localizar texto PDF nativo ou texto OCR salvo. As setas alternam entre ocorrências individuais. Se não houver texto, execute OCR primeiro nas ações do documento.</string>
     <string name="help_item_select">Toque na caixa de seleção para escolher uma ou mais entradas. A barra de título mostra a quantidade e permite selecionar tudo.</string>
     <string name="help_item_add_document_scan">Toque em + e escolha Digitalizar documento para captar novas páginas com o scanner do sistema. Depois de guardar, o PDF aparece no arquivo como qualquer outro documento.</string>
-    <string name="help_item_add_document_import">Toque em + e escolha Importar PDF para abrir o seletor de ficheiros do sistema. Escolha um PDF existente do seu dispositivo; depois de guardar, ele será copiado para o arquivo.</string>
+    <string name="help_item_add_document_import">Toque em + e escolha Importar PDF para abrir o seletor de ficheiros do sistema. Escolha um PDF existente do seu dispositivo; depois de guardar, ele será copiado para o arquivo.\n\nSe já houver um PDF idêntico, mesmo com outro nome, você poderá cancelar ou importar uma cópia.</string>
     <string name="help_item_share_export">Use Compartilhar para enviar PDFs para outros apps. Use Exportar para copiar PDFs para Downloads ou guardar o texto OCR armazenado como TXT a partir da revisão OCR, das ações do documento ou da seleção múltipla.</string>
     <string name="help_section_pdf_edit">Editar PDFs</string>
     <string name="help_section_pdf_pages">Páginas e estrutura</string>
@@ -559,4 +561,7 @@
     <string name="ocr_export_as_file">Guardar como ficheiro de texto</string>
     <string name="ocr_export_success">Guardado em Downloads: %1$s</string>
     <string name="ocr_export_error">Falha ao exportar texto</string>
-    <string name="ocr_export_nothing_to_export">Nenhum documento selecionado tem texto OCR</string></resources>
+    <string name="ocr_export_nothing_to_export">Nenhum documento selecionado tem texto OCR</string>    <string name="import_duplicate_title">PDF já arquivado</string>
+    <string name="import_duplicate_message">Este PDF é idêntico a “%1$s”. Importar outra cópia?</string>
+    <string name="import_duplicate_confirm">Importar mesmo assim</string>
+</resources>

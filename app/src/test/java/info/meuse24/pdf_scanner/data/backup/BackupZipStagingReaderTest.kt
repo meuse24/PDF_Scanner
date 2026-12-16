@@ -28,7 +28,7 @@ class BackupZipStagingReaderTest {
     val temporaryFolder = TemporaryFolder()
 
     private val writer = BackupZipPayloadWriter()
-    private val reader = BackupZipStagingReader()
+    private val reader = BackupZipStagingReader { it.usableSpace }
     private val json = Json {
         encodeDefaults = true
         explicitNulls = false
@@ -138,9 +138,7 @@ class BackupZipStagingReaderTest {
         val pdf = temporaryFolder.newFile("scan.pdf").apply { writeBytes(byteArrayOf(1, 2, 3)) }
         val payload = writeValidPayload(pdf, thumbnail = null)
         val stagingDir = temporaryFolder.root.resolve("staging")
-        val lowSpaceReader = BackupZipStagingReader().apply {
-            usableSpace = { 0L }
-        }
+        val lowSpaceReader = BackupZipStagingReader { 0L }
 
         val error = assertBackupArchiveException {
             lowSpaceReader.readToStaging(ByteArrayInputStream(payload), stagingDir)

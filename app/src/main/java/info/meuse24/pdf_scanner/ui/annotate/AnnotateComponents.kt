@@ -3,9 +3,7 @@ package info.meuse24.pdf_scanner.ui.annotate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,20 +13,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.CropSquare
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -44,8 +43,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import info.meuse24.pdf_scanner.domain.usecase.AnnotationTextStyle
 import androidx.compose.ui.unit.dp
 import info.meuse24.pdf_scanner.R
 
@@ -54,6 +57,16 @@ internal data class AnnotateToolSpec(
     val labelRes: Int
 )
 
+private val lineIcon = ImageVector.Builder("Line", 24.dp, 24.dp, 24f, 24f).apply {
+    path(fill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Black)) {
+        moveTo(3f, 19f)
+        lineTo(19f, 3f)
+        lineTo(21f, 5f)
+        lineTo(5f, 21f)
+        close()
+    }
+}.build()
+
 internal fun AnnotateTool.spec(): AnnotateToolSpec = when (this) {
     AnnotateTool.MARK -> AnnotateToolSpec(Icons.Default.Edit, R.string.annotate_tool_mark)
     AnnotateTool.TEXT -> AnnotateToolSpec(Icons.Default.Create, R.string.annotate_tool_text)
@@ -61,6 +74,9 @@ internal fun AnnotateTool.spec(): AnnotateToolSpec = when (this) {
     AnnotateTool.RECT_FRAME -> AnnotateToolSpec(Icons.Default.CropSquare, R.string.annotate_tool_rect_frame)
     AnnotateTool.OVAL_FILLED -> AnnotateToolSpec(Icons.Default.RadioButtonUnchecked, R.string.annotate_tool_oval_filled)
     AnnotateTool.OVAL_FRAME -> AnnotateToolSpec(Icons.Default.RadioButtonUnchecked, R.string.annotate_tool_oval_frame)
+    AnnotateTool.DATE -> AnnotateToolSpec(Icons.Default.DateRange, R.string.annotate_tool_date)
+    AnnotateTool.LINE -> AnnotateToolSpec(lineIcon, R.string.annotate_tool_line)
+    AnnotateTool.ARROW -> AnnotateToolSpec(Icons.AutoMirrored.Filled.ArrowForward, R.string.annotate_tool_arrow)
     AnnotateTool.ZOOM -> AnnotateToolSpec(Icons.Default.ZoomIn, R.string.annotate_tool_zoom)
 }
 
@@ -77,7 +93,7 @@ internal fun AnnotationToolDropdown(
         OutlinedButton(
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
         ) {
             Icon(selectedSpec.icon, null)
             Text(
@@ -85,7 +101,7 @@ internal fun AnnotationToolDropdown(
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 8.dp),
-                maxLines = 1
+                overflow = TextOverflow.Ellipsis, maxLines = 1
             )
             Icon(Icons.Default.ArrowDropDown, null)
         }
@@ -109,21 +125,11 @@ internal fun AnnotationToolDropdown(
 internal fun AnnotationToolbarIconButton(
     icon: ImageVector,
     contentDescriptionRes: Int,
-    selected: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        contentPadding = PaddingValues(10.dp),
-        modifier = Modifier.size(44.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = stringResource(contentDescriptionRes),
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-        )
+    IconButton(onClick = onClick, enabled = enabled) {
+        Icon(icon, stringResource(contentDescriptionRes))
     }
 }
 
@@ -134,35 +140,23 @@ internal fun AnnotationAttributeBar(
     selectedWidthFraction: Float,
     widthLabelRes: Int,
     onColorSelected: (Int) -> Unit,
-    onWidthSelected: (Float) -> Unit
+    onWidthSelected: (Float) -> Unit,
+    textStyle: AnnotationTextStyle?,
+    onTextStyle: (AnnotationTextStyle) -> Unit
 ) {
     var colorExpanded by remember { mutableStateOf(false) }
     var widthExpanded by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(modifier = Modifier.weight(1f)) {
-            OutlinedButton(
-                onClick = { colorExpanded = true },
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.annotate_attribute_color),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    val colorLabel = stringResource(R.string.annotate_attribute_color)
+    val widthLabel = stringResource(widthLabelRes)
+    Row {
+        Box {
+            IconButton(onClick = { colorExpanded = true }) {
                 Box(
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .size(18.dp)
-                        .background(Color(selectedColor), CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.75f), CircleShape)
+                    Modifier.size(24.dp).background(Color(selectedColor), CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        .semantics { contentDescription = colorLabel }
                 )
-                Icon(Icons.Default.ArrowDropDown, null, modifier = Modifier.padding(start = 4.dp))
             }
             DropdownMenu(expanded = colorExpanded, onDismissRequest = { colorExpanded = false }) {
                 annotationPalette.forEach { option ->
@@ -188,27 +182,14 @@ internal fun AnnotationAttributeBar(
             }
         }
 
-        Box(modifier = Modifier.weight(1f)) {
+        if (textStyle != null) {
+            NoteFormatMenu(textStyle, onTextStyle, onWidthSelected)
+        } else Box {
             val selectedWidthColor = MaterialTheme.colorScheme.primary
-            OutlinedButton(
-                onClick = { widthExpanded = true },
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = stringResource(widthLabelRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Canvas(
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .size(width = 34.dp, height = 18.dp)
-                ) {
+            IconButton(onClick = { widthExpanded = true }) {
+                Canvas(Modifier.size(32.dp, 24.dp).semantics { contentDescription = widthLabel }) {
                     drawWidthPreview(selectedWidthFraction, selectedWidthColor)
                 }
-                Icon(Icons.Default.ArrowDropDown, null, modifier = Modifier.padding(start = 4.dp))
             }
             DropdownMenu(expanded = widthExpanded, onDismissRequest = { widthExpanded = false }) {
                 markerWidthOptions.forEach { option ->
@@ -254,74 +235,50 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWidthPreview(
 }
 
 @Composable
-internal fun AnnotationActionIconBar(
-    hasPageAnnotations: Boolean,
-    hasAnyAnnotations: Boolean,
-    selectionLabelRes: Int? = null,
-    showEditText: Boolean = false,
-    onUndo: () -> Unit,
-    onClearPage: () -> Unit,
-    onResetAll: () -> Unit,
-    onEditText: () -> Unit = {},
-    onDelete: () -> Unit = {},
-    onClearSelection: () -> Unit = {}
+private fun NoteFormatMenu(
+    style: AnnotationTextStyle,
+    onStyle: (AnnotationTextStyle) -> Unit,
+    onSize: (Float) -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        selectionLabelRes?.let {
+    var expanded by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.annotate_text_format)
+    Box {
+        IconButton(onClick = { expanded = true }) {
             Text(
-                text = stringResource(R.string.annotate_selected_prefix, stringResource(it)),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.End
+                "Aa", modifier = Modifier.semantics { contentDescription = label },
+                fontWeight = if (style.bold) FontWeight.Bold else FontWeight.Normal,
+                fontStyle = if (style.italic) FontStyle.Italic else FontStyle.Normal,
+                textDecoration = if (style.underline) TextDecoration.Underline else TextDecoration.None
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AnnotationToolbarIconButton(
-                    icon = Icons.AutoMirrored.Filled.Undo,
-                    contentDescriptionRes = R.string.annotate_action_undo,
-                    enabled = hasPageAnnotations,
-                    onClick = onUndo
-                )
-                AnnotationToolbarIconButton(
-                    icon = Icons.AutoMirrored.Filled.Article,
-                    contentDescriptionRes = R.string.annotate_action_clear_page,
-                    enabled = hasPageAnnotations,
-                    onClick = onClearPage
-                )
-                AnnotationToolbarIconButton(
-                    icon = Icons.Default.ClearAll,
-                    contentDescriptionRes = R.string.annotate_action_clear_all,
-                    enabled = hasAnyAnnotations,
-                    onClick = onResetAll
-                )
-                if (showEditText) {
-                    AnnotationToolbarIconButton(
-                        icon = Icons.Default.Edit,
-                        contentDescriptionRes = R.string.annotate_selected_edit_text,
-                        onClick = onEditText
-                    )
-                }
-                if (selectionLabelRes != null) {
-                    AnnotationToolbarIconButton(
-                        icon = Icons.Default.Delete,
-                        contentDescriptionRes = R.string.annotate_selected_delete,
-                        onClick = onDelete
-                    )
-                    AnnotationToolbarIconButton(
-                        icon = Icons.Default.Close,
-                        contentDescriptionRes = R.string.annotate_selected_clear,
-                        onClick = onClearSelection
-                    )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+                val sizes = listOf(R.string.signature_size_small, R.string.signature_size_medium, R.string.signature_size_large)
+                markerWidthOptions.forEachIndexed { index, option ->
+                    val sizeLabel = stringResource(sizes[index])
+                    IconButton(onClick = { onSize(option.fraction); expanded = false }) {
+                        Text("A", fontSize = (14 + index * 5).sp, modifier = Modifier.semantics {
+                            contentDescription = sizeLabel
+                        })
+                    }
                 }
             }
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.annotate_text_bold), fontWeight = FontWeight.Bold) },
+                leadingIcon = { Checkbox(checked = style.bold, onCheckedChange = null) },
+                onClick = { onStyle(style.copy(bold = !style.bold)) }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.annotate_text_italic), fontStyle = FontStyle.Italic) },
+                leadingIcon = { Checkbox(checked = style.italic, onCheckedChange = null) },
+                onClick = { onStyle(style.copy(italic = !style.italic)) }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.annotate_text_underline), textDecoration = TextDecoration.Underline) },
+                leadingIcon = { Checkbox(checked = style.underline, onCheckedChange = null) },
+                onClick = { onStyle(style.copy(underline = !style.underline)) }
+            )
         }
     }
 }

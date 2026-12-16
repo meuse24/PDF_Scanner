@@ -24,14 +24,12 @@ open class FileUtil @Inject constructor(
         val scansDir = storageProvider.scansDir()
         val safeFilename = sanitizeFilename(filename)
 
-        // Make filename unique: append _2, _3, … if the target already exists (#1)
+        // Reserve before opening the source so concurrent imports never share a target.
         var destFile = resolveSafeChildFile(scansDir, "$safeFilename.pdf")
-        if (destFile.exists()) {
-            var counter = 2
-            do {
-                destFile = resolveSafeChildFile(scansDir, "${safeFilename}_$counter.pdf")
-                counter++
-            } while (destFile.exists())
+        var counter = 2
+        while (!destFile.createNewFile()) {
+            destFile = resolveSafeChildFile(scansDir, "${safeFilename}_$counter.pdf")
+            counter++
         }
 
         try {

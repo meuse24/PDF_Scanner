@@ -215,6 +215,7 @@
                 This Privacy Policy applies to the Android app <strong>PDF Scanner</strong>
                 with the package name <code>info.meuse24.pdf_scanner</code>.
             </p>
+            <p><strong><a href="data-deletion.html#en">Request data deletion</a></strong></p>
             <div class="grid">
                 <div class="card">
                     <strong>Provider</strong>
@@ -230,7 +231,7 @@
                 </div>
                 <div class="card">
                     <strong>Last updated</strong>
-                    December 1, 2026
+                    December 18, 2026
                 </div>
             </div>
         </div>
@@ -240,6 +241,7 @@
                 Diese Datenschutzerklaerung gilt fuer die Android-App <strong>PDF Scanner</strong>
                 mit dem Paketnamen <code>info.meuse24.pdf_scanner</code>.
             </p>
+            <p><strong><a href="data-deletion.html#de">Daten löschen lassen</a></strong></p>
             <div class="grid">
                 <div class="card">
                     <strong>Anbieter</strong>
@@ -255,7 +257,7 @@
                 </div>
                 <div class="card">
                     <strong>Stand</strong>
-                    1. Dezember 2026
+                    18. Dezember 2026
                 </div>
             </div>
         </div>
@@ -864,9 +866,9 @@
                 to exist outside the app.
             </p>
             <p>
-                Deleting a document in the app first moves it to the local app trash. Items may remain
-                there for up to 30 days and are removed earlier if the user deletes them permanently
-                or empties the trash.
+                Deleting a document in the app first moves it to the local app trash.
+                After 30 days, expired items are removed during the next cleanup on app startup
+                or when Trash is opened. Users can delete them permanently or empty Trash earlier.
             </p>
             <p>
                 This also applies to original files after secure redaction: creating a redacted copy
@@ -882,8 +884,10 @@
             </p>
             <p>
                 Beim Loeschen in der App werden Dokumente zunaechst lokal in den Papierkorb
-                verschoben. Eintraege koennen dort bis zu 30 Tage verbleiben und werden frueher
-                entfernt, wenn der Nutzer sie endgueltig loescht oder den Papierkorb leert.
+                verschoben.
+                Nach 30 Tagen entfernt die App die Einträge bei der nächsten Bereinigung beim
+                App-Start oder beim Öffnen des Papierkorbs. Nutzer können sie früher endgültig
+                löschen oder den Papierkorb leeren.
             </p>
             <p>
                 Das gilt auch fuer Originaldateien nach einer sicheren Schwaerzung: Das Erzeugen einer
@@ -916,6 +920,7 @@
     <section class="section">
         <div data-lang-content="en">
             <h2>10. Data subject rights</h2>
+            <p><a href="data-deletion.html#en">Request data deletion</a></p>
             <p>
                 If the legal requirements under the GDPR are met, data subjects may in particular have
                 rights to access, rectification, erasure, restriction of processing, objection, and data
@@ -924,6 +929,7 @@
         </div>
         <div data-lang-content="de">
             <h2>10. Rechte betroffener Personen</h2>
+            <p><a href="data-deletion.html#de">Daten löschen lassen</a></p>
             <p>
                 Sofern die Voraussetzungen der DSGVO vorliegen, bestehen insbesondere Rechte auf
                 Auskunft, Berichtigung, Loeschung, Einschraenkung der Verarbeitung, Widerspruch
@@ -952,8 +958,8 @@
     </section>
 
     <footer>
-        <span data-lang-content="en">M24 PDF-Scanner Privacy Policy, last updated December 1, 2026.</span>
-        <span data-lang-content="de">M24 PDF-Scanner Datenschutzerklaerung, Stand 1. Dezember 2026.</span>
+        <span data-lang-content="en">M24 PDF-Scanner Privacy Policy, last updated December 18, 2026.</span>
+        <span data-lang-content="de">M24 PDF-Scanner Datenschutzerklaerung, Stand 18. Dezember 2026.</span>
     </footer>
 </main>
 
@@ -998,7 +1004,7 @@
             }
         }
 
-        let preferredLang = "en";
+        let preferredLang;
         try {
             preferredLang = localStorage.getItem("pdf-scanner-privacy-lang") || preferredLang;
         } catch (_) {
@@ -1009,11 +1015,15 @@
 
         buttons.forEach((button) => {
             button.addEventListener("click", function () {
-                setLanguage(button.getAttribute("data-lang-button"));
+                location.hash = button.getAttribute("data-lang-button");
             });
         });
 
-        setLanguage(preferredLang);
+        function applyLanguage() {
+            setLanguage(["#de", "#en"].includes(location.hash) ? location.hash.slice(1) : preferredLang);
+        }
+        window.addEventListener("hashchange", applyLanguage);
+        applyLanguage();
     }());
 </script>
 </body>

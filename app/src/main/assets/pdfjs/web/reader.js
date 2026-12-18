@@ -79,3 +79,40 @@ function initializeMainView(app) {
     cancelAnimationFrame(frame);
   });
 }
+
+window.setReaderAppearance = (palette, fullscreen) => {
+  const root = document.documentElement;
+  root.dataset.readerPalette = palette;
+  root.classList.toggle("readerFullscreen", fullscreen);
+};
+
+window.dismissReaderPanel = () => {
+  const app = window.PDFViewerApplication;
+  const dialog = document.querySelector("dialog[open]");
+  if (dialog) {
+    if (dialog.requestClose) dialog.requestClose();
+    else dialog.close();
+  } else if (app?.secondaryToolbar?.isOpen) {
+    app.secondaryToolbar.close();
+  } else if (app?.findBar?.opened) {
+    app.findBar.close();
+  } else if (app?.viewsManager?.isOpen) {
+    app.viewsManager.close();
+  } else {
+    return false;
+  }
+  return true;
+};
+
+// Let PDF.js handle links, selection, zoom gestures and dismissing open panels.
+document.addEventListener("click", event => {
+  const app = window.PDFViewerApplication;
+  if (!event.isTrusted || event.detail !== 1 || event.defaultPrevented ||
+      !event.target.closest("#viewerContainer") ||
+      event.target.closest("a, button, input, select, textarea, .annotationLayer section, [role=button]") ||
+      !window.getSelection()?.isCollapsed || app?.findBar?.opened ||
+      app?.secondaryToolbar?.isOpen || app?.viewsManager?.isOpen) {
+    return;
+  }
+  location.href = "reader-action:toggle";
+}, true);

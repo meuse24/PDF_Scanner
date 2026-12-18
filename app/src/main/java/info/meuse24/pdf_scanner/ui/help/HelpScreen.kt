@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.NoEncryption
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.PostAdd
@@ -129,6 +130,8 @@ fun HelpScreen() {
                 titleRes = R.string.help_section_archive_search,
                 actions = listOf(
                     HelpAction(Icons.Default.PictureAsPdf, R.string.action_open_document, R.string.help_item_open),
+                    HelpAction(Icons.AutoMirrored.Filled.LibraryBooks, R.string.reader_mode, R.string.help_item_reader),
+                    HelpAction(Icons.Default.UploadFile, R.string.reader_edit_copy, R.string.help_item_reader_save),
                     HelpAction(Icons.Default.FindInPage, R.string.pdf_viewer_search, R.string.help_item_viewer_search),
                     HelpAction(Icons.Default.CheckBox, R.string.action_select_documents, R.string.help_item_select),
                     HelpAction(Icons.Default.Search, R.string.help_section_search, R.string.help_item_search),

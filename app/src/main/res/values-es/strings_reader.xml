@@ -1,11 +1,17 @@
 <resources>
-    <string name="reader_archive">Archivar</string>
+    <string name="reader_archive">Guardar en el archivo</string>
     <string name="reader_mode">Modo de lectura</string>
-    <string name="reader_edit_copy">Editar una copia</string>
+    <string name="reader_edit_copy">Guardar y editar</string>
     <string name="reader_pdf_title">PDF</string>
     <string name="reader_link_unavailable">Ninguna aplicación puede abrir este enlace</string>
     <string name="reader_clear_history">Borrar historial de lectura</string>
     <string name="reader_history_cleared">Historial de lectura borrado</string>
     <string name="privacy_keyword_12">Historial de lectura de PDF</string>
     <string name="privacy_point_12">El lector de PDF sin conexión guarda en este dispositivo una huella digital del documento, la última posición de lectura y los ajustes de vista. Esto también se aplica a los PDF abiertos desde otras aplicaciones. Para eliminar el historial, elige Borrar historial de lectura en el menú del lector.</string>
+    <string name="reader_original">Original</string>
+    <string name="reader_dark">Oscuro</string>
+    <string name="reader_sepia">Sepia</string>
+    <string name="reader_keep_awake">Mantener pantalla encendida</string>
+    <string name="help_item_reader">Elige Modo de lectura en el menú del visor para seguir en la misma página. Toca una zona vacía para ocultar o mostrar ambas barras. En el menú superior puedes elegir Original, Oscuro o Sepia y mantener la pantalla encendida. Atrás cierra los paneles antes de salir de la pantalla completa.</string>
+    <string name="help_item_reader_save">Para PDF de otras aplicaciones, Guardar en el archivo comprueba si hay duplicados. Guardar y editar omite esa comprobación, crea una copia y abre las herramientas de edición. El original se conserva.</string>
 </resources>

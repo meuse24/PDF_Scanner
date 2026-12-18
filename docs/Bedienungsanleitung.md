@@ -1,7 +1,7 @@
 ---
 title: "M24 PDF Scanner"
 subtitle: "Vollständige Bedienungsanleitung"
-date: "Version 2.8.3 · Dezember 2026"
+date: "Version 2.8.4 · Dezember 2026"
 lang: de-DE
 papersize: a4
 toc: true
@@ -34,7 +34,7 @@ header-includes:
   - \pagestyle{fancy}
   - \fancyhf{}
   - \fancyhead[L]{\small\textcolor{mittelgrau}{M24 PDF Scanner · Bedienungsanleitung}}
-  - \fancyhead[R]{\small\textcolor{mittelgrau}{Version 2.8.3}}
+  - \fancyhead[R]{\small\textcolor{mittelgrau}{Version 2.8.4}}
   - \fancyfoot[C]{\small\thepage}
   - \renewcommand{\headrulewidth}{0.4pt}
   - \renewcommand{\footrulewidth}{0pt}
@@ -50,14 +50,14 @@ header-includes:
 
 ## Was ist M24 PDF Scanner?
 
-M24 PDF Scanner ist eine datenschutzorientierte Android-App zum Scannen, Verwalten, Bearbeiten und Schützen von PDF-Dokumenten – vollständig offline auf dem Gerät. Alle Dokumente, erkannter Text, Metadaten und verschlüsselte Backups verbleiben im internen Gerätespeicher.
+M24 PDF Scanner ist eine datenschutzorientierte Android-App zum Scannen, Verwalten, Bearbeiten und Schützen von PDF-Dokumenten. Die App verarbeitet Dokumente lokal. Den Speicherort für Exporte und verschlüsselte Backups wählen Sie selbst.
 
 **Kernfunktionen auf einen Blick:**
 
 | Bereich | Funktionen |
 |---|---|
 | **Erfassen** | Kamera-Scan, PDF-Import mit Duplikatprüfung, Bilder zu PDF, Teilen aus anderen Apps |
-| **Lesen** | Integrierter PDF-Viewer, Zoom, Seiten-Navigation |
+| **Lesen** | PDF-Viewer, Lesemodus, Vollbild, Farbfilter, Textsuche und Seitenübersicht |
 | **Texterkennung** | OCR in 13 Sprachen, durchsuchbare PDFs, TXT-Export, Auto-Tags |
 | **Übersetzung** | On-device-Übersetzung in 10 Sprachen via ML Kit |
 | **Seiten** | Umsortieren, Drehen, Anhängen, Aufteilen, Löschen, Duplizieren |
@@ -73,6 +73,7 @@ M24 PDF Scanner ist eine datenschutzorientierte Android-App zum Scannen, Verwalt
 - **PC-Verbindung optional lokal** – der WLAN-Dateitransfer zum PC läuft ausschließlich im lokalen Netzwerk, ohne Internet- oder Cloud-Beteiligung
 - **Lokale Verarbeitung** – OCR, Übersetzung und alle Bearbeitungen laufen auf dem Gerät
 - **Exportkontrolle** – Dateien verlassen die App nur durch explizite Benutzeraktion (Teilen, Exportieren, Backup)
+- **Leseverlauf** – der Reader speichert Dokumentfingerabdruck, Leseposition und Ansichtseinstellungen lokal. Das gilt auch für PDFs aus anderen Apps.
 - **App-Lock** – lokale UI-Sperre mit Biometrie oder Geräte-PIN; verschlüsselt keine Daten
 - **Backups** – werden ausschließlich auf explizite Benutzeraktion erstellt, sind mit Argon2id+Tink verschlüsselt und enthalten keine wiederherstellbaren Passwörter
 - **ML Kit** – OCR- und Übersetzungsmodelle werden von Google Play Services geladen; die Verarbeitung selbst läuft lokal
@@ -114,7 +115,7 @@ Bei gleicher Dateigröße vergleicht die App die SHA-256-Prüfsummen auf dem Ger
 
 Bei einem Treffer zeigt die App den Namen des vorhandenen Dokuments an. Mit **Abbrechen** behalten Sie nur den bisherigen Archivstand. Mit **Trotzdem importieren** legen Sie eine weitere Kopie an. Bei einer Namenskollision ergänzt die App eine Nummer.
 
-Die Rückfrage gilt für den normalen PDF-Import. **Kopie bearbeiten**, Uploads über die PC-Verbindung und die Wiederherstellung eines Backups sind davon ausgenommen.
+Die Rückfrage gilt für den normalen PDF-Import. **Speichern und bearbeiten**, Uploads über die PC-Verbindung und die Wiederherstellung eines Backups sind davon ausgenommen.
 
 ## Bilder zu PDF
 
@@ -131,7 +132,7 @@ Dateien können direkt aus anderen Android-Apps an M24 PDF Scanner gesendet werd
 - **Mehrere Bilder gleichzeitig:** Mehrfachauswahl in der Galerie → Teilen
 - **PDF direkt öffnen:** Langes Tippen auf eine PDF-Datei → „Öffnen mit" → M24 PDF Scanner
 
-Mit **Öffnen mit** gelangen Sie zunächst in den Lesemodus. Tippen Sie auf **Archivieren**, um den PDF-Import zu starten. Über **Kopie bearbeiten** legen Sie gezielt eine Arbeitskopie an.
+Mit **Öffnen mit** gelangen Sie zunächst in den Lesemodus. Wählen Sie im **Drei-Punkte-Menü** **Im Archiv speichern**, um die PDF mit Duplikatprüfung abzulegen. **Speichern und bearbeiten** legt ohne Duplikatprüfung eine Kopie im Archiv an und öffnet direkt das Bearbeitungsmenü. Die Originaldatei bleibt in beiden Fällen unverändert.
 
 ## App-Shortcuts und Schnellzugriff
 
@@ -246,7 +247,7 @@ Tippen Sie auf ein beliebiges Dokument im Archiv, um es im integrierten Viewer z
 
 **Navigation:**
 - **Scrollen** – Seiten senkrecht wischen
-- **Pinch-Zoom** – zwei Finger zum Hineinzoomen, auseinanderziehen zum Herauszoomen
+- **Pinch-Zoom** – zwei Finger zum Hineinzoomen auseinanderziehen und zum Herauszoomen zusammenführen
 - Beim Zoomen rendert die App die aktuelle Seite in höherer Auflösung
 
 **Viewer-Aktionsleiste** (unten):
@@ -256,7 +257,7 @@ Tippen Sie auf ein beliebiges Dokument im Archiv, um es im integrierten Viewer z
 | Stift | Dokumentaktionen öffnen (Seiten, Bearbeiten, Analyse, Export, Schutz) |
 | Lupe im Dokument | Text im geöffneten PDF suchen |
 | Teilen | Dokument an eine andere App weitergeben |
-| Drei-Punkte-Menü | Exportieren, PDF drucken, extern öffnen – bei Formular-PDFs zusätzlich „Formular ausfüllen" |
+| Drei-Punkte-Menü | Exportieren, PDF drucken, extern öffnen und Lesemodus – bei Formular-PDFs zusätzlich „Formular ausfüllen" |
 
 Der Zurück-Pfeil in der oberen Leiste schließt den Viewer und führt zurück ins Archiv.
 
@@ -265,6 +266,25 @@ Der Zurück-Pfeil in der oberen Leiste schließt den Viewer und führt zurück i
 Tippen Sie in der Aktionsleiste auf die **Lupe im Dokument**. Geben Sie den Suchbegriff ein und wechseln Sie mit den Pfeilen nach oben bzw. unten zur vorherigen oder nächsten Fundstelle. Der Zähler zeigt die aktuelle Fundstelle und die Gesamtzahl an. Treffer aus einer vorhandenen PDF-Textschicht werden auf der Seite hervorgehoben.
 
 Die Suche verwendet zuerst die vorhandene Textschicht des PDFs und ergänzt diese bei gescannten Seiten durch gespeicherten OCR-Text. Enthält das Dokument keinen durchsuchbaren Text, erklärt die Lupe, dass zuerst über die Dokumentaktionen eine Texterkennung (OCR) ausgeführt werden muss.
+
+## Lesemodus
+
+Über **Drei Punkte → Lesemodus** lesen Sie ab der im Viewer angezeigten Seite weiter. Bei PDFs aus anderen Apps öffnet der Reader die zuletzt gelesene Stelle, sofern sie gespeichert ist.
+
+- Tippen Sie auf eine freie Stelle der Seite, um beide Werkzeugleisten auszublenden. Ein weiterer Tipp blendet sie wieder ein.
+- Wählen Sie im oberen **Drei-Punkte-Menü** **Original**, **Dunkel** oder **Sepia**. Die Farbfilter wirken auch auf Fotos. Für die Beurteilung von Farben wählen Sie **Original**. Datei und Druckausgabe bleiben unverändert.
+- Aktivieren Sie dort bei Bedarf **Bildschirm anlassen**. Die App merkt sich beide Einstellungen. Der Bildschirm bleibt nur während der Anzeige im Reader wach.
+- **Zurück** schließt zunächst ein offenes Menü, die Suche oder die Seitenübersicht. Im Vollbild blendet es die Leisten wieder ein. Wenn alle Leisten sichtbar und die Bedienfelder geschlossen sind, verlassen Sie den Reader.
+
+### Im Lesemodus navigieren
+
+Öffnen Sie über das Symbol links neben der Lupe die Seitenübersicht. Tippen Sie auf ein Vorschaubild, um zur Seite zu springen. Enthält die PDF ein Inhaltsverzeichnis, können Sie es im Menü der Seitenübersicht auswählen. Alternativ geben Sie die gewünschte Seite direkt in das Seitenfeld ein.
+
+Die Lupe durchsucht den Text in der PDF. Bei reinen Bildscans können Sie im Archiv eine durchsuchbare PDF mit OCR erstellen. Der Lesemodus greift nicht auf separat gespeicherten OCR-Text aus dem Archiv zu.
+
+### Leseverlauf löschen
+
+Wählen Sie im oberen **Drei-Punkte-Menü** den Eintrag **Leseverlauf löschen**. Damit entfernen Sie die gespeicherten Lesepositionen aller Dokumente auf diesem Gerät. Die PDF-Dateien, die Farbwahl und die Option **Bildschirm anlassen** bleiben erhalten.
 
 ## Dokument-Aktionen aus dem Viewer
 

@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_features_compact">• PDF scanning
-• Import &amp; archive
-• Page editing
-• OCR
-• OCR review
-• Search
-• Tags
-• Folders &amp; favourites
-• QR scan
-• Business cards
-• Translation
-• Word export
-• Table export
-• JPEG export
-• Print &amp; share
-• App lock
-• PDF forms
-• SHA-256
-• PC sync
-• AI prompts</string>
+    <string name="info_features_compact">• PDF scanning\n• Import with duplicate detection and archive\n• Offline reading with full screen, Dark and Sepia\n• PDF annotations, signatures and redaction\n• Page editing\n• OCR\n• OCR review\n• Search\n• Tags\n• Folders &amp; favourites\n• QR scan\n• Business cards\n• Translation\n• Word export\n• Table export\n• JPEG export\n• Print &amp; share\n• App lock\n• PDF forms\n• SHA-256\n• PC sync\n• AI prompts</string>
 </resources>

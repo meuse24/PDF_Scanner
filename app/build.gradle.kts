@@ -128,8 +128,8 @@ android {
         minSdk = 29
         targetSdk = 36
         buildConfigField("String", "AGP_VERSION", "\"${libs.versions.agp.get()}\"")
-        versionCode = 19
-        versionName = "2.8.3"
+        versionCode = 20
+        versionName = "2.8.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

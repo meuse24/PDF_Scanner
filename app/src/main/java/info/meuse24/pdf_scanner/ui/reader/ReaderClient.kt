@@ -21,6 +21,8 @@ internal class ReaderClient(
     private val context: Context,
     private val source: Uri,
     private val title: String,
+    private val onReady: (WebView) -> Unit,
+    private val onToggleControls: () -> Unit,
     private val onError: () -> Unit,
     private val onLinkUnavailable: () -> Unit
 ) : WebViewClient() {
@@ -53,10 +55,15 @@ internal class ReaderClient(
         }
     }
 
+    override fun onPageFinished(view: WebView, url: String) {
+        if (url.substringBefore('#') == READER_URL) onReady(view)
+    }
+
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         if (!request.isForMainFrame) return true
         val url = request.url
         when {
+            url.toString() == "reader-action:toggle" && request.hasGesture() -> onToggleControls()
             url.toString() == "reader-action:error" -> onError()
             url.toString() == "reader-action:print" -> {
                 val adapter = view.createPrintDocumentAdapter(title)

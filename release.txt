@@ -1,22 +1,20 @@
 Release name:
-2.5 – Table Export, PC-Sync & PDF Forms
+2.8.4 – PDF Reader
 
 Release notes:
 <en-US>
-New in 2.5:
-• Extract tables from scanned pages and export them as CSV or TSV for spreadsheets, with an editable review before exporting.
-• Fill out PDF forms (text, checkboxes, radio buttons, dropdowns) directly on your device.
-• Search OCR text inside the viewer and jump straight to matches; tap detected IBANs, amounts, and dates for quick copy or calendar actions.
-• Transfer files to and from a PC over your local Wi-Fi network - no cloud, no internet required.
-• Calculate SHA-256 file hashes for any document.
-• Smaller app size through on-demand OCR and barcode components, plus improved security, stability, and performance.
+New in 2.8.4
+• Continue on the current page when switching to Reading mode. Tap the page to hide both toolbars.
+• Choose Original, Dark or Sepia and optionally keep the screen on.
+• Back closes reader panels before leaving full screen.
+• Save to archive checks for duplicates. Save and edit opens a working copy.
+• Updated help and app information in all ten languages.
 </en-US>
 <de-DE>
-Neu in 2.5:
-• Tabellen aus gescannten Seiten erkennen und als CSV oder TSV für Tabellenprogramme exportieren, mit editierbarer Vorschau vor dem Export.
-• PDF-Formulare (Text, Kontrollkästchen, Optionsfelder, Dropdown-Listen) direkt am Gerät ausfüllen.
-• OCR-Text im Viewer durchsuchen und direkt zu Treffern springen; erkannte IBANs, Beträge und Datumsangaben antippen für schnelles Kopieren oder Kalendereinträge.
-• Dateien lokal per WLAN zum und vom PC übertragen – ganz ohne Cloud oder Internet.
-• SHA-256-Prüfsumme für jedes Dokument berechnen.
-• Kleinere App durch nachgeladene OCR- und Barcode-Komponenten sowie mehr Sicherheit, Stabilität und Performance.
+Neu in 2.8.4
+• Im Lesemodus auf derselben Seite weiterlesen. Ein Tipp auf die Seite blendet beide Leisten aus.
+• Original, Dunkel oder Sepia wählen und bei Bedarf den Bildschirm anlassen.
+• Zurück schließt zuerst offene Bedienfelder und beendet dann das Vollbild.
+• „Im Archiv speichern“ prüft auf Duplikate. „Speichern und bearbeiten“ öffnet eine Arbeitskopie.
+• Hilfe und Info-Seite in allen zehn Sprachen aktualisiert.
 </de-DE>

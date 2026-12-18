@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_features_compact">• Escaneo PDF
-• Importación y archivo
-• Edición de páginas
-• OCR
-• Revisión OCR
-• Búsqueda
-• Etiquetas
-• Carpetas y favoritos
-• Escaneo QR
-• Tarjetas de visita
-• Traducción
-• Exportación Word
-• Exportación de tablas
-• Exportación JPEG
-• Imprimir y compartir
-• Bloqueo de la app
-• Formularios PDF
-• SHA-256
-• Sincronización PC
-• Instrucciones de IA</string>
+    <string name="info_features_compact">• Escaneo PDF\n• Importación con detección de duplicados y archivo\n• Lectura sin conexión a pantalla completa con modos oscuro y sepia\n• Anotaciones, firmas y censura de PDF\n• Edición de páginas\n• OCR\n• Revisión OCR\n• Búsqueda\n• Etiquetas\n• Carpetas y favoritos\n• Escaneo QR\n• Tarjetas de visita\n• Traducción\n• Exportación Word\n• Exportación de tablas\n• Exportación JPEG\n• Imprimir y compartir\n• Bloqueo de la app\n• Formularios PDF\n• SHA-256\n• Sincronización PC\n• Instrucciones de IA</string>
 </resources>

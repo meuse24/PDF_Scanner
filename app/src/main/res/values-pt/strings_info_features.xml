@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_features_compact">• Digitalização PDF
-• Importação e arquivo
-• Edição de páginas
-• OCR
-• Revisão OCR
-• Pesquisa
-• Etiquetas
-• Pastas e favoritos
-• Leitura QR
-• Cartões de visita
-• Tradução
-• Exportação Word
-• Exportação de tabelas
-• Exportação JPEG
-• Imprimir e partilhar
-• Bloqueio da app
-• Formulários PDF
-• SHA-256
-• Sincronização PC
-• Instruções de IA</string>
+    <string name="info_features_compact">• Digitalização PDF\n• Importação com detecção de duplicatas e arquivamento\n• Leitura offline em tela cheia, modos escuro e sépia\n• Anotações, assinaturas e ocultação de dados em PDFs\n• Edição de páginas\n• OCR\n• Revisão OCR\n• Pesquisa\n• Etiquetas\n• Pastas e favoritos\n• Leitura QR\n• Cartões de visita\n• Tradução\n• Exportação Word\n• Exportação de tabelas\n• Exportação JPEG\n• Imprimir e partilhar\n• Bloqueio da app\n• Formulários PDF\n• SHA-256\n• Sincronização PC\n• Instruções de IA</string>
 </resources>

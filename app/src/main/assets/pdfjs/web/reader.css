@@ -7,3 +7,52 @@
 html #outerContainer {
   height: var(--reader-viewport-height, 100%);
 }
+
+.readerFullscreen #mainContainer > .toolbar {
+  display: none;
+}
+.readerFullscreen #viewerContainer {
+  top: 0;
+}
+
+/* Transform only the rendered pages, never the toolbar or printed output. */
+@media screen {
+  [data-reader-palette="DARK"] #viewerContainer {
+    background: #101113;
+  }
+  [data-reader-palette="DARK"] #viewer .page {
+    filter: invert(1) hue-rotate(180deg) contrast(0.86);
+  }
+  [data-reader-palette="SEPIA"] #viewerContainer {
+    background: #c9bda6;
+  }
+  [data-reader-palette="SEPIA"] #viewer .page {
+    filter: sepia(0.45) brightness(0.94);
+  }
+}
+
+/* PDF.js assumes a desktop minimum width, wider than some phone WebViews. */
+#mainContainer {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  #findbar {
+    position: fixed;
+    inset-inline: 4px;
+    top: var(--toolbar-height);
+    min-width: 0;
+    max-width: none;
+    width: auto;
+  }
+  #findbar #findInputContainer #findInput {
+    width: min(200px, 100vw - 100px);
+  }
+  #findbar :is(#findbarOptionsOneContainer, #findbarOptionsTwoContainer) {
+    flex-wrap: wrap;
+    height: auto;
+    max-width: 100%;
+  }
+  #findbar .toggleButton {
+    min-height: var(--toolbar-height);
+  }
+}

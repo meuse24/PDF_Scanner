@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_features_compact">• Numérisation PDF
-• Import et archive
-• Édition de pages
-• OCR
-• Révision OCR
-• Recherche
-• Tags
-• Dossiers et favoris
-• Scan QR
-• Cartes de visite
-• Traduction
-• Export Word
-• Export de tableaux
-• Export JPEG
-• Impression et partage
-• Verrouillage de l’app
-• Formulaires PDF
-• SHA-256
-• Synchronisation PC
-• Invites IA</string>
+    <string name="info_features_compact">• Numérisation PDF\n• Importation avec détection des doublons et archivage\n• Lecture hors ligne en plein écran, modes sombre et sépia\n• Annotations, signatures et caviardage de PDF\n• Édition de pages\n• OCR\n• Révision OCR\n• Recherche\n• Tags\n• Dossiers et favoris\n• Scan QR\n• Cartes de visite\n• Traduction\n• Export Word\n• Export de tableaux\n• Export JPEG\n• Impression et partage\n• Verrouillage de l’app\n• Formulaires PDF\n• SHA-256\n• Synchronisation PC\n• Invites IA</string>
 </resources>

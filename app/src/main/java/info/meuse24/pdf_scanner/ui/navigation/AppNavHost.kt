@@ -121,6 +121,7 @@ internal fun AppNavigationHost(
             route = Screen.Reader.route,
             arguments = listOf(
                 navArgument("uri") { type = NavType.StringType },
+                navArgument("page") { type = NavType.IntType; defaultValue = 0 },
                 navArgument("archived") { type = NavType.BoolType; defaultValue = false },
                 navArgument("closeOnBack") { type = NavType.BoolType; defaultValue = false }
             )
@@ -130,6 +131,7 @@ internal fun AppNavigationHost(
                 val archived = entry.arguments?.getBoolean("archived") == true
                 val closeOnBack = entry.arguments?.getBoolean("closeOnBack") == true
                 PdfReaderScreen(
+                    initialPage = entry.arguments?.getInt("page") ?: 0,
                     uri = uri,
                     onClose = {
                         if (closeOnBack) closeExternalLaunch.value() else navController.popBackStack()
@@ -316,9 +318,9 @@ private fun NavGraphBuilder.viewerNavGraph(
     ) { entry ->
         val context = LocalContext.current
         PdfViewerScreen(
-            onOpenReader = { record ->
+            onOpenReader = { record, page ->
                 pdfContentUri(context, record)?.let { uri ->
-                    navController.navigate(Screen.Reader.createRoute(uri, archived = true))
+                    navController.navigate(Screen.Reader.createRoute(uri, archived = true, page = page))
                 }
             },
             startEditing = entry.arguments?.getBoolean("edit") == true,

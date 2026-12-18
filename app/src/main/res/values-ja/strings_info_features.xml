@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_features_compact">• PDF スキャン
-• インポートとアーカイブ
-• ページ編集
-• OCR
-• OCR 確認
-• 検索
-• タグ
-• フォルダとお気に入り
-• QR スキャン
-• 名刺
-• 翻訳
-• Word エクスポート
-• 表のエクスポート
-• JPEG エクスポート
-• 印刷と共有
-• アプリロック
-• PDF フォーム
-• SHA-256
-• PC 同期
-• AI プロンプト</string>
+    <string name="info_features_compact">• PDF スキャン\n• 重複を確認してインポート、アーカイブに保存\n• オフライン読書、全画面表示、ダーク、セピア\n• PDF の注釈、署名、墨消し\n• ページ編集\n• OCR\n• OCR 確認\n• 検索\n• タグ\n• フォルダとお気に入り\n• QR スキャン\n• 名刺\n• 翻訳\n• Word エクスポート\n• 表のエクスポート\n• JPEG エクスポート\n• 印刷と共有\n• アプリロック\n• PDF フォーム\n• SHA-256\n• PC 同期\n• AI プロンプト</string>
 </resources>

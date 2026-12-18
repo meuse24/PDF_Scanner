@@ -1,11 +1,17 @@
 <resources>
-    <string name="reader_archive">В архив</string>
+    <string name="reader_archive">Сохранить в архив</string>
     <string name="reader_mode">Режим чтения</string>
-    <string name="reader_edit_copy">Редактировать копию</string>
+    <string name="reader_edit_copy">Сохранить и редактировать</string>
     <string name="reader_pdf_title">PDF</string>
     <string name="reader_link_unavailable">Нет приложения для открытия этой ссылки</string>
     <string name="reader_clear_history">Очистить историю чтения</string>
     <string name="reader_history_cleared">История чтения очищена</string>
     <string name="privacy_keyword_12">История чтения PDF</string>
     <string name="privacy_point_12">Офлайн-ридер PDF хранит на этом устройстве цифровой отпечаток документа, последнюю позицию чтения и настройки просмотра. Это относится и к PDF, открытым из других приложений. Чтобы удалить историю, выберите «Очистить историю чтения» в меню ридера.</string>
+    <string name="reader_original">Оригинал</string>
+    <string name="reader_dark">Тёмный</string>
+    <string name="reader_sepia">Сепия</string>
+    <string name="reader_keep_awake">Не выключать экран</string>
+    <string name="help_item_reader">В меню просмотра выберите «Режим чтения», чтобы продолжить с той же страницы. Коснитесь пустого места, чтобы скрыть или показать обе панели. В верхнем меню можно выбрать оригинальные цвета, тёмный режим или сепию и отключить гашение экрана. Кнопка «Назад» сначала закрывает панели, затем выходит из полноэкранного режима.</string>
+    <string name="help_item_reader_save">Для PDF из других приложений команда «Сохранить в архив» проверяет наличие дубликатов. «Сохранить и редактировать» создаёт копию без проверки и открывает инструменты редактирования. Оригинал остаётся без изменений.</string>
 </resources>

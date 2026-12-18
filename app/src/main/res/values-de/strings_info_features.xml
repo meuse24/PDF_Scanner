@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_features_compact">• PDF-Scan
-• Import &amp; Archiv
-• Seitenbearbeitung
-• OCR
-• OCR-Prüfung
-• Volltextsuche
-• Tags
-• Ordner &amp; Favoriten
-• QR-Code-Scan
-• Visitenkarten
-• Übersetzung
-• Word-Export
-• Tabellenexport
-• JPEG-Export
-• Drucken &amp; Teilen
-• App-Sperre
-• PDF-Formulare
-• SHA-256
-• PC-Sync
-• KI-Prompts</string>
+    <string name="info_features_compact">• PDF-Scan\n• Import mit Duplikatprüfung und Archiv\n• Offline-Lesemodus mit Vollbild, Dunkel und Sepia\n• PDF-Beschriftung, Signaturen und Schwärzung\n• Seitenbearbeitung\n• OCR\n• OCR-Prüfung\n• Volltextsuche\n• Tags\n• Ordner &amp; Favoriten\n• QR-Code-Scan\n• Visitenkarten\n• Übersetzung\n• Word-Export\n• Tabellenexport\n• JPEG-Export\n• Drucken &amp; Teilen\n• App-Sperre\n• PDF-Formulare\n• SHA-256\n• PC-Sync\n• KI-Prompts</string>
 </resources>

@@ -2,6 +2,7 @@ package info.meuse24.pdf_scanner.ui.reader
 
 import android.annotation.SuppressLint
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.webkit.WebSettings
@@ -21,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
 import info.meuse24.pdf_scanner.R
 import info.meuse24.pdf_scanner.ui.home.queryDisplayName
 import info.meuse24.pdf_scanner.util.fileProviderAuthority
@@ -33,7 +35,7 @@ import java.io.File
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean) -> Unit)?) {
+internal fun PdfReaderScreen(uri: Uri, initialPage: Int, onClose: () -> Unit, onArchive: ((Boolean) -> Unit)?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val missingFileMessage = stringResource(R.string.pdf_viewer_file_missing)
@@ -50,14 +52,37 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
     var attempt by remember(uri) { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
     var webView by remember { mutableStateOf<WebView?>(null) }
-    BackHandler(onBack = onClose)
+    val preferences = remember { context.getSharedPreferences("reader", Context.MODE_PRIVATE) }
+    var palette by remember {
+        val saved = preferences.getString("palette", null)
+        mutableStateOf(ReaderPalette.entries.firstOrNull { it.name == saved } ?: ReaderPalette.ORIGINAL)
+    }
+    var keepAwake by remember { mutableStateOf(preferences.getBoolean("keepAwake", false)) }
+    var fullscreen by remember(uri, attempt) { mutableStateOf(false) }
+    var ready by remember(uri, attempt) { mutableStateOf<WebView?>(null) }
+    LaunchedEffect(ready, palette, fullscreen) {
+        ready?.evaluateJavascript("window.setReaderAppearance?.('${palette.name}', $fullscreen)", null)
+    }
+    val navigateBack: () -> Unit = {
+        val view = ready
+        if (view == null) {
+            onClose()
+        } else {
+            view.evaluateJavascript("window.dismissReaderPanel?.()") { handled ->
+                if (view === webView && handled != "true") {
+                    if (fullscreen) fullscreen = false else onClose()
+                }
+            }
+        }
+    }
+    BackHandler(onBack = navigateBack)
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
+            if (!fullscreen) TopAppBar(
                 title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onClose) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_navigate_back))
                     }
                 },
@@ -99,6 +124,14 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
                                 Icon(Icons.Default.MoreVert, stringResource(R.string.pdf_viewer_more_actions))
                             }
                             DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                                ReaderOptions(palette, keepAwake, onPalette = {
+                                    palette = it
+                                    preferences.edit { putString("palette", it.name) }
+                                }, onKeepAwake = {
+                                    keepAwake = it
+                                    preferences.edit { putBoolean("keepAwake", it) }
+                                })
+                                HorizontalDivider()
                                 if (onArchive != null) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.reader_archive)) },
                                         onClick = { expanded = false; onArchive(false) })
@@ -153,14 +186,18 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
                                 context = activity,
                                 source = uri,
                                 title = name,
+                                onReady = { if (webView === it) ready = it },
+                                onToggleControls = { fullscreen = !fullscreen },
                                 onError = { error = true },
                                 onLinkUnavailable = { scope.launch { snackbar.showSnackbar(noLinkHandler) } }
                             )
                             webView = this
-                            loadUrl(READER_URL)
+                            loadUrl(if (initialPage > 0) "$READER_URL#page=$initialPage" else READER_URL)
                         }
                     },
+                    update = { it.keepScreenOn = keepAwake },
                     onRelease = {
+                        if (ready === it) ready = null
                         if (webView === it) webView = null
                         it.stopLoading()
                         it.destroy()
@@ -169,4 +206,29 @@ internal fun PdfReaderScreen(uri: Uri, onClose: () -> Unit, onArchive: ((Boolean
             }
         }
     }
+}
+
+private enum class ReaderPalette(val label: Int) {
+    ORIGINAL(R.string.reader_original), DARK(R.string.reader_dark), SEPIA(R.string.reader_sepia)
+}
+
+@Composable
+private fun ReaderOptions(
+    palette: ReaderPalette,
+    keepAwake: Boolean,
+    onPalette: (ReaderPalette) -> Unit,
+    onKeepAwake: (Boolean) -> Unit
+) {
+    ReaderPalette.entries.forEach { option ->
+        DropdownMenuItem(
+            text = { Text(stringResource(option.label)) },
+            leadingIcon = { RadioButton(selected = palette == option, onClick = null) },
+            onClick = { onPalette(option) }
+        )
+    }
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.reader_keep_awake)) },
+        trailingIcon = { Switch(checked = keepAwake, onCheckedChange = null) },
+        onClick = { onKeepAwake(!keepAwake) }
+    )
 }

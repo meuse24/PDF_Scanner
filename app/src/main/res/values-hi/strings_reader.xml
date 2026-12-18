@@ -1,11 +1,17 @@
 <resources>
-    <string name="reader_archive">संग्रह में रखें</string>
+    <string name="reader_archive">संग्रह में सहेजें</string>
     <string name="reader_mode">पठन मोड</string>
-    <string name="reader_edit_copy">एक प्रति संपादित करें</string>
+    <string name="reader_edit_copy">सहेजें और संपादित करें</string>
     <string name="reader_pdf_title">PDF</string>
     <string name="reader_link_unavailable">कोई ऐप यह लिंक नहीं खोल सकता</string>
     <string name="reader_clear_history">पढ़ने का इतिहास मिटाएँ</string>
     <string name="reader_history_cleared">पढ़ने का इतिहास मिटा दिया गया</string>
     <string name="privacy_keyword_12">PDF पढ़ने का इतिहास</string>
     <string name="privacy_point_12">ऑफ़लाइन PDF रीडर इस डिवाइस पर दस्तावेज़ की डिजिटल पहचान, पढ़ने की अंतिम स्थिति और दृश्य सेटिंग स्थानीय रूप से सहेजता है। यह दूसरे ऐप से खोले गए PDF पर भी लागू होता है। इतिहास हटाने के लिए रीडर के मेनू में पढ़ने का इतिहास मिटाएँ चुनें।</string>
+    <string name="reader_original">मूल</string>
+    <string name="reader_dark">गहरा</string>
+    <string name="reader_sepia">सेपिया</string>
+    <string name="reader_keep_awake">स्क्रीन चालू रखें</string>
+    <string name="help_item_reader">उसी पेज से पढ़ने के लिए व्यूअर के मेन्यू में पठन मोड चुनें। दोनों टूलबार छिपाने या दिखाने के लिए खाली जगह पर टैप करें। ऊपर के मेन्यू में मूल, गहरा या सेपिया चुनें और चाहें तो स्क्रीन चालू रखें। वापस जाने पर पहले खुले पैनल बंद होते हैं, फिर फ़ुल स्क्रीन मोड बंद होता है।</string>
+    <string name="help_item_reader_save">दूसरे ऐप से खोली गई PDF के लिए ‘संग्रह में सहेजें’ जाँचता है कि फ़ाइल पहले से मौजूद है या नहीं। ‘सहेजें और संपादित करें’ बिना जाँच के एक प्रति बनाता है और संपादन के टूल खोलता है। मूल फ़ाइल नहीं बदलती।</string>
 </resources>

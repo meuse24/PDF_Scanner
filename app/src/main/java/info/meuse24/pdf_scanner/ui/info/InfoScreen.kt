@@ -112,6 +112,7 @@ fun InfoScreen() {
                 InfoRow("Google ML Kit Text Recognition (HI/ZH/JA/KO)", "16.0.1 (GMS)")
                 InfoRow("Google ML Kit Translate",          "17.0.3")
                 InfoRow("Ktor Server (CIO)",                "3.5.2")
+                InfoRow("PDF.js",                           "6.5.438")
                 InfoRow("PdfBox Android",                   "2.0.27.0")
                 InfoRow("Reorderable",                      "2.4.3")
                 InfoRow("Google Tink",                      "1.23.0")
@@ -131,7 +132,7 @@ fun InfoScreen() {
         item {
             SectionCard(Icons.Default.PrivacyTip, stringResource(R.string.info_section_privacy)) {
                 Text(
-                    stringResource(R.string.info_privacy_body),
+                    stringResource(R.string.info_privacy_body) + "\n\n" + stringResource(R.string.privacy_point_12),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

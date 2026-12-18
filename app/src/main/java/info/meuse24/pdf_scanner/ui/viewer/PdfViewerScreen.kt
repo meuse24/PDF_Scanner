@@ -159,7 +159,7 @@ fun PdfViewerScreen(
     onNavigateToBusinessCard: (Long) -> Unit,
     onNavigateToTranslation: (Long) -> Unit,
     onNavigateToTableExport: (Long) -> Unit,
-    onOpenReader: (Document) -> Unit,
+    onOpenReader: (Document, Int) -> Unit,
     startEditing: Boolean = false,
     viewModel: PdfViewerViewModel = hiltViewModel()
 ) {
@@ -286,7 +286,7 @@ fun PdfViewerScreen(
                 record = state.record,
                 onRetry = viewModel::retry,
                 onNavigateBack = onNavigateBack,
-                onOpenReader = onOpenReader,
+                onOpenReader = { onOpenReader(it, 0) },
                 onOpenExternal = { record ->
                     if (!openPdfExternally(context, record)) {
                         showMessage(errorNoPdfViewer)
@@ -298,7 +298,7 @@ fun PdfViewerScreen(
                 record = state.record,
                 onRetry = viewModel::retry,
                 onNavigateBack = onNavigateBack,
-                onOpenReader = onOpenReader,
+                onOpenReader = { onOpenReader(it, 0) },
                 onOpenExternal = { record ->
                     if (!openPdfExternally(context, record)) {
                         showMessage(errorNoPdfViewer)
@@ -455,7 +455,7 @@ fun PdfViewerScreen(
                             },
                             onExport = viewModel::exportCurrentPdf,
                             onPrint = { viewModel.requestPrint(record) },
-                            onOpenReader = { onOpenReader(record) },
+                            onOpenReader = { onOpenReader(record, state.currentPageIndex + 1) },
                             onOpenExternal = {
                                 if (!openPdfExternally(context, record)) {
                                     showMessage(errorNoPdfViewer)
